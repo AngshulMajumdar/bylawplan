@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="Interactive 3D CAD-style viewer of a generated group housing scheme: towers with walls, windows, slabs, cores and stairs on a landscaped plot. Orbit, pan and zoom, use the view cube and named views, switch visual styles, toggle layers, cut sections, peel floors, measure distances and type AutoCAD-like commands. Similar to an AutoCAD or Revit 3D model viewer.">
+<script type="importmap">__IMPORTMAP__</script>
+<style>
+  :root { --bg:#1e2228; --panel:#262b33; --panel2:#2d333c; --line:#3a414c; --txt:#d7dce3; --dim:#8e98a6; --acc:#e8a33d; --sel:#3d8be8; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--txt); font:12px/1.35 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; overflow:hidden; }
+  #app { display:grid; height:100%; grid-template-columns: 220px 1fr 250px; grid-template-rows: auto 1fr auto 22px; grid-template-areas: "rib rib rib" "left view right" "cmd cmd cmd" "stat stat stat"; }
+  #ribbon { grid-area:rib; display:flex; flex-wrap:wrap; gap:0; background:var(--panel); border-bottom:1px solid var(--line); }
+  .grp { display:flex; flex-direction:column; padding:4px 8px 2px; border-right:1px solid var(--line); }
+  .grp .row { display:flex; gap:3px; flex-wrap:wrap; align-items:center; }
+  .grp .cap { color:var(--dim); font-size:10px; text-align:center; margin-top:2px; letter-spacing:.04em; text-transform:uppercase; }
+  button, select { background:var(--panel2); color:var(--txt); border:1px solid var(--line); border-radius:3px; padding:3px 7px; font:inherit; cursor:pointer; }
+  button:hover, select:hover { border-color:#5a6573; }
+  button.on { background:#3b4552; border-color:var(--acc); color:#fff; }
+  input[type=range] { width:120px; accent-color:var(--acc); }
+  #left, #right { background:var(--panel); overflow:auto; padding:6px 8px; }
+  #left { grid-area:left; border-right:1px solid var(--line); }
+  #right { grid-area:right; border-left:1px solid var(--line); }
+  h3 { margin:8px 0 4px; font-size:11px; font-weight:600; color:var(--dim); text-transform:uppercase; letter-spacing:.06em; }
+  .lay { display:flex; align-items:center; gap:6px; padding:2px 0; cursor:pointer; user-select:none; }
+  .sw { width:12px; height:12px; border-radius:2px; border:1px solid #0006; display:inline-block; }
+  .lay .bulb { width:14px; text-align:center; }
+  .lay.off { color:#6b7480; }
+  .tw { display:flex; justify-content:space-between; align-items:center; padding:2px 0; }
+  .tw span { cursor:pointer; }
+  .tw span.sel { color:var(--sel); font-weight:600; }
+  #view { grid-area:view; position:relative; overflow:hidden; }
+  #view canvas.main { display:block; width:100%; height:100%; }
+  #cube { position:absolute; top:8px; right:8px; width:120px; height:120px; cursor:pointer; }
+  #ucs { position:absolute; left:6px; bottom:6px; width:80px; height:80px; pointer-events:none; }
+  .lbl { position:absolute; pointer-events:none; background:#000c; color:#ffd479; padding:1px 5px; border-radius:3px; font:11px monospace; white-space:nowrap; transform:translate(-50%,-120%); }
+  #hint { position:absolute; left:50%; top:8px; transform:translateX(-50%); background:#000a; padding:3px 10px; border-radius:3px; display:none; }
+  #props table { width:100%; border-collapse:collapse; }
+  #props td { padding:2px 3px; border-bottom:1px solid #333a44; vertical-align:top; }
+  #props td:first-child { color:var(--dim); width:45%; }
+  #cmd { grid-area:cmd; background:#15181d; border-top:1px solid var(--line); font:12px Consolas, "DejaVu Sans Mono", monospace; }
+  #hist { height:54px; overflow:auto; padding:2px 8px; color:#9aa4b1; white-space:pre-wrap; }
+  #cmdrow { display:flex; align-items:center; border-top:1px solid #2a2f37; }
+  #cmdrow b { padding:0 6px 0 8px; color:#cfd6df; font-weight:normal; }
+  #cmdin { flex:1; background:transparent; border:0; color:#fff; font:inherit; padding:4px 0; outline:none; }
+  #status { grid-area:stat; display:flex; gap:14px; align-items:center; padding:0 8px; background:var(--panel); border-top:1px solid var(--line); color:var(--dim); font:11px Consolas, monospace; }
+  #status .r { margin-left:auto; }
+  #menu { display:none; position:absolute; left:8px; top:8px; z-index:5; font-size:16px; padding:4px 10px; }
+  @media (max-width: 800px) {
+    #app { grid-template-columns: 0 1fr 0; } #left, #right { display:none; }
+    #ribbon { display:none; max-height:55vh; overflow:auto; } #ribbon.open { display:flex; }
+    #menu { display:block; } #cube { width:84px; height:84px; } .tip { display:none !important; }
+    #hist { height:30px; } #status span:not(#xyz) { display:none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="ribbon">
+    <div class="grp"><div class="row">
+      <button data-view="top">Top</button><button data-view="front">Front</button><button data-view="right">Right</button>
+      <button data-view="back">Back</button><button data-view="left">Left</button></div>
+      <div class="row" style="margin-top:3px"><button data-view="sw">SW Iso</button><button data-view="se">SE Iso</button>
+      <button data-view="ne">NE Iso</button><button data-view="nw">NW Iso</button></div><div class="cap">Views</div></div>
+    <div class="grp"><div class="row"><button id="bPersp" class="on">Perspective</button><button id="bOrtho">Parallel</button></div>
+      <div class="row" style="margin-top:3px"><button id="bExt">Zoom extents</button></div><div class="cap">Projection</div></div>
+    <div class="grp"><div class="row"><select id="style">
+        <option value="realistic">Realistic</option><option value="shaded">Shaded</option>
+        <option value="edges" selected>Shaded with edges</option><option value="hidden">Hidden line</option>
+        <option value="wire">Wireframe</option><option value="xray">X-ray</option></select></div>
+      <div class="row" style="margin-top:3px"><label><input type="checkbox" id="shadows"> Shadows</label></div>
+      <div class="cap">Visual style</div></div>
+    <div class="grp"><div class="row"><select id="secMode"><option value="off">Section off</option><option value="z">Horizontal (plan cut)</option>
+        <option value="x">Vertical, along X</option><option value="y">Vertical, along Y</option></select>
+        <input type="range" id="secPos" min="0" max="100" step="0.1" value="50" disabled> <span id="secVal" style="width:56px">—</span></div>
+      <div class="row" style="margin-top:3px"><button id="bFlip">Flip side</button><span style="color:var(--dim)">Levels shown up to</span>
+        <input type="range" id="lvl" min="0" max="1" step="1" value="1" style="width:90px"><span id="lvlVal">all</span></div>
+      <div class="cap">Section &amp; floors</div></div>
+    <div class="grp"><div class="row"><button id="bMeas">Measure</button><button id="bClr">Clear</button>
+      <button id="bShot">Screenshot</button><button id="bFull">Full screen</button></div>
+      <div class="row tip" style="margin-top:3px;color:var(--dim)">Drag: orbit · Right-drag: pan · Wheel: zoom · Click: select</div>
+      <div class="cap">Tools</div></div>
+  </div>
+  <div id="left"><h3>Layers</h3><div id="layers"></div><h3>Buildings</h3><div id="towers"></div></div>
+  <div id="view"><button id="menu">☰</button><canvas class="main" id="c"></canvas><canvas id="cube"></canvas><canvas id="ucs"></canvas><div id="hint"></div></div>
+  <div id="right"><h3>Properties</h3><div id="props"></div></div>
+  <div id="cmd"><div id="hist"></div><div id="cmdrow"><b>Command:</b><input id="cmdin" autocomplete="off" spellcheck="false" placeholder="type HELP"></div></div>
+  <div id="status"><span id="xyz">X — Y — Z —</span><span id="stProj">PERSPECTIVE</span><span id="stStyle"></span><span class="r" id="stSel"></span></div>
+</div>
+<script id="scene-data" type="application/json">__SCENE__</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const D = JSON.parse(document.getElementById('scene-data').textContent);
+const $ = (id) => document.getElementById(id);
+const view = $('view'), canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, logarithmicDepthBuffer: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+renderer.localClippingEnabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
+
+// ------------------------------------------------------------------ extents and cameras
+const [ex0, ey0, ex1, ey1, ezH] = D.extent;
+const ctr = new THREE.Vector3((ex0 + ex1) / 2, (ey0 + ey1) / 2, ezH / 3);
+const span = Math.max(ex1 - ex0, ey1 - ey0, ezH);
+const pcam = new THREE.PerspectiveCamera(38, 1, 0.5, span * 40);
+const ocam = new THREE.OrthographicCamera(-1, 1, 1, -1, -span * 20, span * 40);
+for (const c of [pcam, ocam]) c.up.set(0, 0, 1);
+let cam = pcam;
+const controls = new OrbitControls(cam, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.12; controls.screenSpacePanning = true;
+controls.target.copy(ctr);
+pcam.position.set(ctr.x - span * 0.9, ctr.y - span * 1.1, ctr.z + span * 0.8);
+
+// ------------------------------------------------------------------ lights
+const hemi = new THREE.HemisphereLight(0xf2f6ff, 0x6b6355, 1.6); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.position.set(ctr.x - span * 0.6, ctr.y - span * 0.9, span * 1.4); sun.target.position.copy(ctr);
+sun.shadow.mapSize.set(2048, 2048);
+const sc = sun.shadow.camera; sc.left = -span; sc.right = span; sc.top = span; sc.bottom = -span; sc.near = 1; sc.far = span * 4;
+sun.shadow.bias = -0.0004;
+scene.add(sun, sun.target);
+
+// ------------------------------------------------------------------ materials (one set per visual style)
+const MATS = D.materials;
+const layerOf = {}; for (const [k, v] of Object.entries(MATS)) layerOf[k] = v.layer;
+const mats = {};
+for (const [k, v] of Object.entries(MATS)) {
+  const col = new THREE.Color(v.color), tr = v.opacity < 1;
+  mats[k] = {
+    std: new THREE.MeshStandardMaterial({ color: col, roughness: v.rough, metalness: 0, transparent: tr, opacity: v.opacity,
+      depthWrite: !tr, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
+    flat: new THREE.MeshLambertMaterial({ color: col, transparent: tr, opacity: v.opacity, depthWrite: !tr, side: THREE.DoubleSide,
+      polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
+    hid: new THREE.MeshBasicMaterial({ color: tr ? 0xeef4f8 : 0xffffff, transparent: tr, opacity: tr ? 0.5 : 1, depthWrite: !tr,
+      side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
+    xray: new THREE.MeshStandardMaterial({ color: col, transparent: true, opacity: tr ? 0.12 : 0.22, depthWrite: false, side: THREE.DoubleSide }),
+    wireCol: col.clone().lerp(new THREE.Color(0xffffff), 0.35),
+  };
+}
+const edgeMat = new THREE.LineBasicMaterial({ color: 0x1c1f24 });
+const edgeSel = new THREE.LineBasicMaterial({ color: 0xe8a33d });
+const wireMats = {}; for (const k in mats) wireMats[k] = new THREE.LineBasicMaterial({ color: mats[k].wireCol });
+
+// ------------------------------------------------------------------ geometry
+function geomFrom(b64) {
+  const bin = atob(b64), buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf.buffer), 3));
+  g.computeVertexNormals(); g.computeBoundingSphere(); g.computeBoundingBox();
+  return g;
+}
+const TPL = {};  // template -> [{mat, geom, edges}]
+for (const [key, parts] of Object.entries(D.templates)) {
+  TPL[key] = Object.entries(parts).map(([m, b]) => { const g = geomFrom(b); return { mat: m, geom: g, edges: new THREE.EdgesGeometry(g, 25) }; });
+}
+const allMeshes = [], allEdges = [];
+function addPart(parent, mat, geom, edgesGeom, ud) {
+  const mesh = new THREE.Mesh(geom, mats[mat].std);
+  mesh.userData = Object.assign({ mat, layer: layerOf[mat] }, ud);
+  mesh.castShadow = mesh.receiveShadow = true;
+  parent.add(mesh); allMeshes.push(mesh);
+  const e = new THREE.LineSegments(edgesGeom, edgeMat);
+  e.userData = mesh.userData; e.raycast = () => {};
+  parent.add(e); allEdges.push(e);
+  mesh.userData.edge = e;
+  return mesh;
+}
+const towerGroups = {}, instGroups = [];
+const root = new THREE.Group(); scene.add(root);
+for (const t of D.towers) { const g = new THREE.Group(); g.userData = { tower: t.id }; towerGroups[t.id] = g; root.add(g); }
+let maxLevel = 0;
+for (const ins of D.instances) {
+  const g = new THREE.Group();
+  const [a, b, c, d, tx, ty] = ins.m;
+  g.matrixAutoUpdate = false;
+  g.matrix.set(a, c, 0, tx, b, d, 0, ty, 0, 0, 1, ins.z, 0, 0, 0, 1);
+  g.userData = ins;
+  for (const p of TPL[ins.t]) addPart(g, p.mat, p.geom, p.edges, { tower: ins.tower, level: ins.level, kind: 'floor' });
+  towerGroups[ins.tower].add(g); instGroups.push(g);
+  maxLevel = Math.max(maxLevel, ins.level);
+}
+const staticGroups = {};
+for (const [name, parts] of Object.entries(D.static)) {
+  const g = new THREE.Group(); staticGroups[name] = g;
+  const tw = name.startsWith('Roof|') ? name.split('|')[1] : null;
+  for (const [m, b] of Object.entries(parts)) {
+    const geo = geomFrom(b);
+    const mesh = addPart(g, m, geo, new THREE.EdgesGeometry(geo, 25), { tower: tw, kind: tw ? 'roof' : name.toLowerCase() });
+    if (!tw) mesh.castShadow = false;
+  }
+  (tw ? towerGroups[tw] : root).add(g);
+}
+// trees
+if (D.trees.length) {
+  const trunkG = new THREE.CylinderGeometry(0.12, 0.18, 2.4, 6).rotateX(Math.PI / 2).translate(0, 0, 1.2);
+  const crownG = new THREE.IcosahedronGeometry(1.7, 1).translate(0, 0, 3.6);
+  const tm = new THREE.InstancedMesh(trunkG, mats.trunk.std, D.trees.length);
+  const cm = new THREE.InstancedMesh(crownG, mats.crown.std, D.trees.length);
+  const M = new THREE.Matrix4();
+  D.trees.forEach(([x, y, s], i) => { M.makeScale(s, s, s).setPosition(x, y, 0); tm.setMatrixAt(i, M); cm.setMatrixAt(i, M); });
+  for (const im of [tm, cm]) { im.castShadow = true; im.userData = { layer: 'Trees', mat: im === tm ? 'trunk' : 'crown', kind: 'tree' }; root.add(im); allMeshes.push(im); }
+}
+// CAD overlays: plot line, road centre lines, grid
+const overlays = new THREE.Group(); root.add(overlays);
+{
+  const pts = D.lines.plot.map(([x, y]) => new THREE.Vector3(x, y, 0.15));
+  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: 0xff5a4f, dashSize: 3, gapSize: 1.2 }));
+  l.computeLineDistances(); l.userData = { layer: 'Plot line' }; overlays.add(l);
+  for (const r of D.roads) {
+    const [nx, ny] = r.n, w = r.width / 2;
+    const p = [new THREE.Vector3(r.a[0] + nx * w, r.a[1] + ny * w, 0.01), new THREE.Vector3(r.b[0] + nx * w, r.b[1] + ny * w, 0.01)];
+    const cl = new THREE.Line(new THREE.BufferGeometry().setFromPoints(p), new THREE.LineDashedMaterial({ color: 0xf2f2f2, dashSize: 3, gapSize: 3 }));
+    cl.computeLineDistances(); cl.userData = { layer: 'Roads' }; overlays.add(cl);
+  }
+}
+const grid = new THREE.GridHelper(Math.ceil(span * 4 / 10) * 10, Math.ceil(span * 4 / 10), 0x56606c, 0x3a414b);
+grid.rotation.x = Math.PI / 2; grid.position.set(ctr.x, ctr.y, -0.2); grid.userData = { layer: 'Grid' }; scene.add(grid);
+const ctxGround = new THREE.Mesh(new THREE.CircleGeometry(span * 3, 64), new THREE.MeshStandardMaterial({ color: 0xd5d0c4, roughness: 1 }));
+ctxGround.position.set(ctr.x, ctr.y, -0.25); ctxGround.receiveShadow = true; ctxGround.raycast = () => {}; scene.add(ctxGround);
+
+// ------------------------------------------------------------------ layers & buildings panel
+const LAYERS = ['Walls', 'Cores', 'Slabs', 'Columns', 'Glazing', 'Roof', 'Site', 'Paving', 'Landscape', 'Trees', 'Roads', 'Basement', 'Plot line', 'Grid'];
+const laySw = { Walls: 'wall', Cores: 'core', Slabs: 'slab', Columns: 'column', Glazing: 'glass', Roof: 'roof', Site: 'ground', Paving: 'paving',
+  Landscape: 'green', Trees: 'crown', Roads: 'road', Basement: 'basement' };
+const layerOn = {}; LAYERS.forEach((l) => (layerOn[l] = true));
+const towerOn = {}; D.towers.forEach((t) => (towerOn[t.id] = true));
+let levelMax = maxLevel, isolated = null;
+function rebuildLayerUI() {
+  $('layers').innerHTML = LAYERS.map((l) => `<div class="lay ${layerOn[l] ? '' : 'off'}" data-l="${l}"><span class="bulb">${layerOn[l] ? '●' : '○'}</span>
+    <span class="sw" style="background:${laySw[l] ? MATS[laySw[l]].color : (l === 'Plot line' ? '#ff5a4f' : '#56606c')}"></span>${l}</div>`).join('');
+  $('layers').querySelectorAll('.lay').forEach((el) => (el.onclick = () => { layerOn[el.dataset.l] = !layerOn[el.dataset.l]; applyVis(); rebuildLayerUI(); }));
+  $('towers').innerHTML = D.towers.map((t) => `<div class="tw"><label><input type="checkbox" data-t="${t.id}" ${towerOn[t.id] ? 'checked' : ''}>
+    <span class="${selTower === t.id ? 'sel' : ''}" data-s="${t.id}">${t.id}</span> <span style="color:var(--dim)">${t.label}, ${t.H.toFixed(1)} m</span></label>
+    <button data-i="${t.id}" title="Isolate">${isolated === t.id ? 'Show all' : 'Isolate'}</button></div>`).join('');
+  $('towers').querySelectorAll('input').forEach((el) => (el.onchange = () => { towerOn[el.dataset.t] = el.checked; applyVis(); }));
+  $('towers').querySelectorAll('[data-s]').forEach((el) => (el.onclick = (ev) => { ev.preventDefault(); select(el.dataset.s, null); }));
+  $('towers').querySelectorAll('button').forEach((el) => (el.onclick = () => isolate(isolated === el.dataset.i ? null : el.dataset.i)));
+}
+function applyVis() {
+  for (const m of allMeshes) {
+    const ud = m.userData; let v = layerOn[ud.layer] !== false;
+    if (ud.tower && (!towerOn[ud.tower] || (isolated && isolated !== ud.tower))) v = false;
+    if (ud.kind === 'floor' && ud.level > levelMax) v = false;
+    if (ud.kind === 'roof' && levelMax < maxLevel) v = false;
+    if (isolated && !ud.tower && ud.layer !== 'Site') v = false;
+    m.visible = v && style !== 'wire';
+    if (ud.edge) ud.edge.visible = v && edgesOn();
+  }
+  for (const o of overlays.children) o.visible = layerOn[o.userData.layer] !== false;
+  grid.visible = layerOn.Grid;
+}
+function isolate(id) { isolated = id; applyVis(); rebuildLayerUI(); if (id) zoomTo(D.towers.find((t) => t.id === id)); log(id ? `Isolated ${id}` : 'All buildings shown'); }
+
+// ------------------------------------------------------------------ visual styles
+let style = 'edges';
+const edgesOn = () => style === 'edges' || style === 'hidden' || style === 'wire' || style === 'xray';
+function setStyle(s) {
+  style = s; $('style').value = s;
+  const bgs = { realistic: 0xc9d6e3, shaded: 0x2b3038, edges: 0x2b3038, hidden: 0xffffff, wire: 0x1e2228, xray: 0x1e2228 };
+  scene.background = new THREE.Color(bgs[s]);
+  for (const m of allMeshes) {
+    const k = m.userData.mat; if (!mats[k]) continue;
+    m.material = s === 'realistic' ? mats[k].std : s === 'hidden' ? mats[k].hid : s === 'xray' ? mats[k].xray : mats[k].flat;
+    if (s === 'edges' && m.isMesh) m.material = mats[k].std;
+  }
+  for (const e of allEdges) {
+    const k = e.userData.mat;
+    e.material = (selTower && e.userData.tower === selTower) ? edgeSel : s === 'wire' ? wireMats[k] :
+      s === 'xray' ? wireMats[k] : edgeMat;
+  }
+  edgeMat.color.set(s === 'hidden' ? 0x111111 : 0x15181c);
+  hemi.intensity = s === 'realistic' ? 1.5 : 1.9; sun.intensity = s === 'realistic' ? 2.6 : 1.6;
+  grid.material.transparent = true; grid.material.opacity = s === 'hidden' ? 0.12 : s === 'realistic' ? 0.18 : 1;
+  ctxGround.visible = s === 'realistic';
+  applyVis(); $('stStyle').textContent = $('style').selectedOptions[0].text.toUpperCase();
+}
+$('style').onchange = () => setStyle($('style').value);
+$('shadows').onchange = () => { renderer.shadowMap.enabled = $('shadows').checked; sun.castShadow = $('shadows').checked; scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); };
+
+// ------------------------------------------------------------------ views, projection, extents
+const VIEWS = { top: [0, -1e-4, 1], bottom: [0, 1e-4, -1], front: [0, -1, 0], back: [0, 1, 0], right: [1, 0, 0], left: [-1, 0, 0],
+  sw: [-1, -1, 0.85], se: [1, -1, 0.85], ne: [1, 1, 0.85], nw: [-1, 1, 0.85] };
+let anim = null;
+function bounds() {  // plot and visible buildings (roads run on beyond the plot and are left out)
+  const b = new THREE.Box3(new THREE.Vector3(ex0, ey0, 0), new THREE.Vector3(ex1, ey1, 1));
+  for (const m of allMeshes) if (m.visible && m.userData.tower) b.expandByObject(m);
+  if (isolated) { const t = D.towers.find((q) => q.id === isolated); b.set(new THREE.Vector3(t.bbox[0], t.bbox[1], 0), new THREE.Vector3(t.bbox[2], t.bbox[3], t.H + 3.5)); }
+  return b;
+}
+function fitDistance(b, dir) {
+  const s = b.getBoundingSphere(new THREE.Sphere());
+  const v = THREE.MathUtils.degToRad(pcam.fov), h = 2 * Math.atan(Math.tan(v / 2) * pcam.aspect);
+  return { c: s.center, r: s.radius * Math.max(1, 1 / Math.min(1, pcam.aspect)), d: s.radius / Math.sin(Math.min(v, h) / 2) * 1.05 };
+}
+function goView(dirArr, b = bounds(), animate = true) {
+  const dir = new THREE.Vector3(...dirArr).normalize();
+  const f = fitDistance(b, dir);
+  const toPos = f.c.clone().addScaledVector(dir, f.d), toTgt = f.c.clone();
+  if (cam.isOrthographicCamera) setOrthoFrustum(f.r * 1.05);
+  if (!animate) { cam.position.copy(toPos); controls.target.copy(toTgt); controls.update(); return; }
+  anim = { t0: performance.now(), p0: cam.position.clone(), q0: controls.target.clone(), p1: toPos, q1: toTgt };
+}
+function zoomTo(t) {
+  if (!t) return;
+  const [x0, y0, x1, y1] = t.bbox;
+  const b = new THREE.Box3(new THREE.Vector3(x0, y0, 0), new THREE.Vector3(x1, y1, t.H + 3));
+  const dir = cam.position.clone().sub(controls.target).normalize();
+  goView([dir.x, dir.y, dir.z], b);
+}
+document.querySelectorAll('[data-view]').forEach((b) => (b.onclick = () => goView(VIEWS[b.dataset.view])));
+$('bExt').onclick = () => { const d = cam.position.clone().sub(controls.target).normalize(); goView([d.x, d.y, d.z]); };
+function setOrthoFrustum(r) {
+  const a = view.clientWidth / Math.max(1, view.clientHeight);
+  ocam.left = -r * a; ocam.right = r * a; ocam.top = r; ocam.bottom = -r; ocam.zoom = 1; ocam.updateProjectionMatrix();
+}
+function setProj(ortho) {
+  const from = cam, to = ortho ? ocam : pcam;
+  if (from === to) return;
+  const dist = from.position.distanceTo(controls.target);
+  to.position.copy(from.position); to.quaternion.copy(from.quaternion);
+  if (ortho) setOrthoFrustum(dist * Math.tan(THREE.MathUtils.degToRad(pcam.fov / 2)));
+  else { const r = (ocam.top - ocam.bottom) / 2 / ocam.zoom; const d = r / Math.tan(THREE.MathUtils.degToRad(pcam.fov / 2));
+    const dir = from.position.clone().sub(controls.target).normalize(); to.position.copy(controls.target).addScaledVector(dir, d); }
+  cam = to; controls.object = to; controls.update();
+  $('bOrtho').classList.toggle('on', ortho); $('bPersp').classList.toggle('on', !ortho);
+  $('stProj').textContent = ortho ? 'PARALLEL' : 'PERSPECTIVE';
+}
+$('bPersp').onclick = () => setProj(false); $('bOrtho').onclick = () => setProj(true);
+
+// ------------------------------------------------------------------ section and level peel
+const secPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
+let secFlip = false;
+const secOutline = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xe8a33d }));
+secOutline.raycast = () => {}; scene.add(secOutline);
+function setSection(mode, pos) {
+  $('secMode').value = mode; const sl = $('secPos');
+  if (mode === 'off') { renderer.clippingPlanes = []; sl.disabled = true; $('secVal').textContent = '—'; secOutline.visible = false; return; }
+  const rng = mode === 'z' ? [0, ezH] : mode === 'x' ? [ex0, ex1] : [ey0, ey1];
+  sl.disabled = false; sl.min = rng[0]; sl.max = rng[1];
+  if (pos === undefined || pos === null) pos = mode === 'z' ? Math.min(ezH, (D.instances[0]?.z || 0) + 1.2 + 3 * Math.min(2, maxLevel)) : (rng[0] + rng[1]) / 2;
+  sl.value = pos; updateSection();
+}
+function updateSection() {
+  const mode = $('secMode').value, v = parseFloat($('secPos').value), s = secFlip ? -1 : 1;
+  const n = mode === 'z' ? [0, 0, -1] : mode === 'x' ? [-1, 0, 0] : [0, -1, 0];
+  secPlane.normal.set(n[0] * s, n[1] * s, n[2] * s); secPlane.constant = v * s;
+  renderer.clippingPlanes = [secPlane];
+  $('secVal').textContent = (mode === 'z' ? '+' : '') + v.toFixed(2) + ' m';
+  const m = 6, p = [];
+  if (mode === 'z') p.push(ex0 - m, ey0 - m, v, ex1 + m, ey0 - m, v, ex1 + m, ey0 - m, v, ex1 + m, ey1 + m, v, ex1 + m, ey1 + m, v, ex0 - m, ey1 + m, v, ex0 - m, ey1 + m, v, ex0 - m, ey0 - m, v);
+  else if (mode === 'x') p.push(v, ey0 - m, -3, v, ey1 + m, -3, v, ey1 + m, -3, v, ey1 + m, ezH, v, ey1 + m, ezH, v, ey0 - m, ezH, v, ey0 - m, ezH, v, ey0 - m, -3);
+  else p.push(ex0 - m, v, -3, ex1 + m, v, -3, ex1 + m, v, -3, ex1 + m, v, ezH, ex1 + m, v, ezH, ex0 - m, v, ezH, ex0 - m, v, ezH, ex0 - m, v, -3);
+  secOutline.geometry.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  secOutline.visible = true;
+}
+$('secMode').onchange = () => setSection($('secMode').value);
+$('secPos').oninput = updateSection;
+$('bFlip').onclick = () => { secFlip = !secFlip; if ($('secMode').value !== 'off') updateSection(); };
+$('lvl').max = maxLevel; $('lvl').value = maxLevel;
+$('lvl').oninput = () => { levelMax = +$('lvl').value; $('lvlVal').textContent = levelMax >= maxLevel ? 'all' : 'L' + levelMax; applyVis(); };
+
+// ------------------------------------------------------------------ picking, selection, properties
+const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2();
+function pick(ev) {
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, cam);
+  const hits = ray.intersectObjects(allMeshes.filter((m) => m.visible), false)
+    .filter((h) => !renderer.clippingPlanes.length || secPlane.distanceToPoint(h.point) >= -1e-3);
+  return hits[0] || null;
+}
+let selTower = null;
+const fmt = (v) => (typeof v === 'number' ? v.toLocaleString(undefined, { maximumFractionDigits: 2 }) : v);
+function showProps(t, level) {
+  const S = D.summary;
+  let h = '';
+  if (t) {
+    const ins = level != null ? D.instances.find((i) => i.tower === t.id && i.level === level) : null;
+    h += `<table><tr><td>Object</td><td><b>Building ${t.id}</b></td></tr><tr><td>Storeys</td><td>${t.label} (${t.floors} floors)</td></tr>
+      <tr><td>Height</td><td>${fmt(t.H)} m</td></tr><tr><td>Plate</td><td>${t.plate}: ${fmt(t.L)} × ${fmt(t.D)} m</td></tr>
+      <tr><td>Footprint</td><td>${fmt(t.footprint)} m²</td></tr><tr><td>Flats</td><td>${t.flats} (${Object.entries(t.units).map(([k, v]) => k + ' ' + v).join(', ') || '—'})</td></tr>
+      <tr><td>Refuge levels</td><td>${t.refuge_levels.length ? t.refuge_levels.map((l) => 'L' + l).join(', ') : '—'}</td></tr>`;
+    if (ins) h += `<tr><td>Picked level</td><td><b>L${ins.level}</b> ${ins.use}${ins.refuge ? ' + refuge' : ''}</td></tr>
+      <tr><td>Floor level</td><td>+${ins.z.toFixed(3)} m</td></tr><tr><td>Storey height</td><td>${ins.h.toFixed(2)} m</td></tr>`;
+    h += '</table>';
+  }
+  h += `<h3>Scheme</h3><table><tr><td>Option</td><td>${S.name}</td></tr><tr><td>Rule set</td><td>${S.rules}</td></tr>
+    <tr><td>Plot</td><td>${fmt(S.plot_area)} m²</td></tr><tr><td>Buildings</td><td>${S.towers}</td></tr>
+    <tr><td>Heights</td><td>${S.heights.map((x) => x.toFixed(1)).join(', ')} m</td></tr><tr><td>FAR</td><td>${S.far}</td></tr>
+    <tr><td>Coverage</td><td>${S.coverage}</td></tr><tr><td>Basements</td><td>${S.basements}</td></tr>
+    <tr><td>Flats</td><td>${Object.entries(S.units || {}).map(([k, v]) => k + ' ' + v).join(', ')}</td></tr>
+    <tr><td>Compliance</td><td>${S.checks} checks pass</td></tr></table>`;
+  $('props').innerHTML = h;
+}
+function select(id, level) {
+  selTower = id; setStyle(style); rebuildLayerUI();
+  showProps(id ? D.towers.find((t) => t.id === id) : null, level);
+  $('stSel').textContent = id ? `Selected: ${id}${level != null ? ' L' + level : ''}` : '';
+}
+
+// ------------------------------------------------------------------ measuring
+let measuring = false, mPts = [];
+const measures = new THREE.Group(); scene.add(measures);
+const mLabels = [];
+const mMat = new THREE.LineBasicMaterial({ color: 0xffd479, depthTest: false });
+const dotG = new THREE.SphereGeometry(1, 10, 8), dotM = new THREE.MeshBasicMaterial({ color: 0xffd479, depthTest: false });
+function snap(hit) {
+  const p = hit.point.clone();
+  if (!hit.face || !hit.object.geometry) return p;
+  const pos = hit.object.geometry.attributes.position; let best = null, bd = 0.6;
+  for (const k of ['a', 'b', 'c']) {
+    const v = new THREE.Vector3().fromBufferAttribute(pos, hit.face[k]).applyMatrix4(hit.object.matrixWorld);
+    const d = v.distanceTo(p); if (d < bd) { bd = d; best = v; }
+  }
+  return best || p;
+}
+function setMeasure(on) { measuring = on; mPts = []; $('bMeas').classList.toggle('on', on); hint(on ? 'MEASURE: pick first point (vertices snap) — Esc to stop' : ''); }
+function addPoint(p) {
+  const dot = new THREE.Mesh(dotG, dotM); dot.renderOrder = 10; dot.position.copy(p); dot.userData.dot = true; measures.add(dot);
+  mPts.push(p);
+  if (mPts.length === 2) {
+    const [a, b] = mPts;
+    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), mMat); l.renderOrder = 10; measures.add(l);
+    const el = document.createElement('div'); el.className = 'lbl';
+    const d = a.distanceTo(b), dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+    el.textContent = `${d.toFixed(3)} m  (ΔX ${dx.toFixed(2)}  ΔY ${dy.toFixed(2)}  ΔZ ${dz.toFixed(2)})`;
+    view.appendChild(el); mLabels.push({ el, p: a.clone().add(b).multiplyScalar(0.5) });
+    log(`Distance = ${d.toFixed(3)} m, ΔX = ${dx.toFixed(3)}, ΔY = ${dy.toFixed(3)}, ΔZ = ${dz.toFixed(3)}`);
+    mPts = []; hint('MEASURE: pick first point of the next distance — Esc to stop');
+  } else hint('MEASURE: pick second point');
+}
+function clearMeasures() { measures.clear(); mLabels.forEach((m) => m.el.remove()); mLabels.length = 0; }
+$('bMeas').onclick = () => setMeasure(!measuring); $('bClr').onclick = clearMeasures;
+function hint(t) { $('hint').style.display = t ? 'block' : 'none'; $('hint').textContent = t; }
+
+let down = null;
+canvas.addEventListener('pointerdown', (e) => (down = [e.clientX, e.clientY, e.button]));
+canvas.addEventListener('pointerup', (e) => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4 || down[2] !== 0) return;
+  const h = pick(e);
+  if (measuring) { if (h) addPoint(snap(h)); return; }
+  if (h && h.object.userData.tower) select(h.object.userData.tower, h.object.userData.level ?? null);
+  else select(null, null);
+});
+canvas.addEventListener('dblclick', (e) => { const h = pick(e); if (h && h.object.userData.tower) zoomTo(D.towers.find((t) => t.id === h.object.userData.tower)); });
+canvas.addEventListener('pointermove', (e) => {
+  const h = pick(e); let p = h ? h.point : null;
+  if (!p) { const r = new THREE.Vector3(); if (ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), r)) p = r; }
+  $('xyz').textContent = p ? `X ${p.x.toFixed(3)}  Y ${p.y.toFixed(3)}  Z ${p.z.toFixed(3)}` : 'X — Y — Z —';
+});
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { setMeasure(false); select(null, null); }
+  if (document.activeElement !== $('cmdin') && e.key.length === 1 && /[a-z]/i.test(e.key) && !e.ctrlKey && !e.metaKey) $('cmdin').focus();
+});
+
+// ------------------------------------------------------------------ view cube & UCS icon
+const cubeR = new THREE.WebGLRenderer({ canvas: $('cube'), antialias: true, alpha: true });
+cubeR.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); cubeR.setSize($('cube').clientWidth || 120, $('cube').clientHeight || 120, false);
+const cubeS = new THREE.Scene(), cubeC = new THREE.PerspectiveCamera(30, 1, 0.1, 20); cubeC.up.set(0, 0, 1);
+function faceTex(txt) {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  g.fillStyle = '#d9dee5'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#7a8594'; g.lineWidth = 6; g.strokeRect(3, 3, 122, 122);
+  g.fillStyle = '#2b3038'; g.font = 'bold 26px Segoe UI, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 64, 66);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+// BoxGeometry face order: +x, -x, +y, -y, +z, -z
+// box built y-up and turned to z-up, so the side labels read upright: faces become +x, -x, +z, -z, -y, +y
+const faces = ['RIGHT', 'LEFT', 'TOP', 'BOTTOM', 'FRONT', 'BACK'];
+const cube = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.6, 1.6).rotateX(Math.PI / 2), faces.map((t) => new THREE.MeshBasicMaterial({ map: faceTex(t) })));
+cubeS.add(cube, new THREE.LineSegments(new THREE.EdgesGeometry(cube.geometry), new THREE.LineBasicMaterial({ color: 0x55606c })));
+{ // compass ring with N
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.6, 48), new THREE.MeshBasicMaterial({ color: 0x8f99a6, side: THREE.DoubleSide }));
+  ring.position.z = -0.85; cubeS.add(ring);
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#e8a33d'; g.font = 'bold 44px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', 32, 34);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c) })); sp.scale.set(0.5, 0.5, 1);
+  const [nx, ny] = D.north || [0, 1]; const nl = Math.hypot(nx, ny) || 1; sp.position.set(nx / nl * 1.85, ny / nl * 1.85, -0.85); cubeS.add(sp);
+}
+const ucsR = new THREE.WebGLRenderer({ canvas: $('ucs'), antialias: true, alpha: true });
+ucsR.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); ucsR.setSize(80, 80, false);
+const ucsS = new THREE.Scene(), ucsC = new THREE.OrthographicCamera(-1.4, 1.4, 1.4, -1.4, 0.1, 10); ucsC.up.set(0, 0, 1);
+for (const [v, col, t] of [[[1, 0, 0], 0xe05555, 'X'], [[0, 1, 0], 0x55c060, 'Y'], [[0, 0, 1], 0x5a8de8, 'Z']]) {
+  const dir = new THREE.Vector3(...v); ucsS.add(new THREE.ArrowHelper(dir, new THREE.Vector3(), 1, col, 0.25, 0.14));
+  const c = document.createElement('canvas'); c.width = c.height = 48; const g = c.getContext('2d'); g.fillStyle = '#' + col.toString(16).padStart(6, '0');
+  g.font = 'bold 34px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 24, 26);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c) })); sp.scale.set(0.42, 0.42, 1); sp.position.copy(dir.multiplyScalar(1.25)); ucsS.add(sp);
+}
+$('cube').addEventListener('click', (e) => {
+  const r = $('cube').getBoundingClientRect(), v = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  const rc = new THREE.Raycaster(); rc.setFromCamera(v, cubeC); const h = rc.intersectObject(cube)[0]; if (!h) return;
+  const p = h.point, a = [Math.abs(p.x), Math.abs(p.y), Math.abs(p.z)], th = 0.55;  // near an edge/corner -> iso view
+  const dir = [Math.abs(p.x) > th ? Math.sign(p.x) : 0, Math.abs(p.y) > th ? Math.sign(p.y) : 0, Math.abs(p.z) > th ? Math.sign(p.z) : 0];
+  if (dir.filter((x) => x).length === 1 && dir[2]) dir[1] = -1e-4 * dir[2];
+  goView(dir.map((x, i) => (i === 2 && dir.filter((q) => q).length > 1 ? x * 0.85 : x)));
+});
+
+// ------------------------------------------------------------------ command line (AutoCAD style)
+const hist = $('hist');
+function log(t) { hist.textContent += (hist.textContent ? '\n' : '') + t; hist.scrollTop = hist.scrollHeight; }
+const HELP = `Commands: TOP FRONT BACK LEFT RIGHT  SWISO SEISO NEISO NWISO  ZOOM E  ORTHO / PERSP
+  VSCURRENT REALISTIC|SHADED|EDGES|HIDDEN|WIRE|XRAY   SECTION Z <m> | X <m> | Y <m> | OFF   LEVEL <n|ALL>
+  DIST (measure)  CLEAR  LAYOFF <layer>  LAYON <layer|ALL>  ISOLATE <building>  UNISOLATE  SELECT <building>  SHOT  LIST`;
+function run(cmdline) {
+  const a = cmdline.trim().split(/\s+/); const c = (a[0] || '').toUpperCase(); const arg = (a[1] || '').toUpperCase();
+  if (!c) return; log('Command: ' + cmdline);
+  const views = { TOP: 'top', FRONT: 'front', BACK: 'back', LEFT: 'left', RIGHT: 'right', BOTTOM: 'bottom', SWISO: 'sw', SEISO: 'se', NEISO: 'ne', NWISO: 'nw', ISO: 'sw' };
+  if (views[c]) return goView(VIEWS[views[c]]);
+  if (c === '-VIEW' || c === 'VIEW') return views[arg] ? goView(VIEWS[views[arg]]) : log('Unknown view');
+  if (c === 'ZOOM' || c === 'Z') { const d = cam.position.clone().sub(controls.target).normalize(); return goView([d.x, d.y, d.z]); }
+  if (c === 'ORTHO' || c === 'PARALLEL') return setProj(true);
+  if (c === 'PERSP' || c === 'PERSPECTIVE') return setProj(false);
+  const st = { REALISTIC: 'realistic', SHADED: 'shaded', EDGES: 'edges', HIDDEN: 'hidden', WIRE: 'wire', WIREFRAME: 'wire', XRAY: 'xray', 'X-RAY': 'xray' };
+  if (c === 'VSCURRENT' || c === 'VS') return st[arg] ? setStyle(st[arg]) : log('Styles: ' + Object.keys(st).join(' '));
+  if (st[c]) return setStyle(st[c]);
+  if (c === 'SECTION' || c === 'SEC') {
+    if (arg === 'OFF' || !arg) return setSection('off');
+    const m = arg.toLowerCase(); if (!['x', 'y', 'z'].includes(m)) return log('SECTION Z|X|Y <value> or OFF');
+    return setSection(m, a[2] !== undefined ? parseFloat(a[2]) : null);
+  }
+  if (c === 'LEVEL' || c === 'LEVELS') { const n = arg === 'ALL' || !arg ? maxLevel : parseInt(arg.replace('L', '')); $('lvl').value = n; $('lvl').oninput(); return; }
+  if (c === 'DIST' || c === 'MEASURE' || c === 'DI') return setMeasure(true);
+  if (c === 'CLEAR') return clearMeasures();
+  const findLayer = (s) => LAYERS.find((l) => l.toUpperCase().startsWith(s));
+  if (c === 'LAYOFF') { const l = findLayer(arg); if (!l) return log('Layers: ' + LAYERS.join(', ')); layerOn[l] = false; applyVis(); rebuildLayerUI(); return log(`Layer ${l} off`); }
+  if (c === 'LAYON') { if (arg === 'ALL') LAYERS.forEach((l) => (layerOn[l] = true)); else { const l = findLayer(arg); if (!l) return log('Layers: ' + LAYERS.join(', ')); layerOn[l] = true; } applyVis(); rebuildLayerUI(); return; }
+  const tw = (s) => D.towers.find((t) => t.id.toUpperCase() === s);
+  if (c === 'ISOLATE') return tw(arg) ? isolate(tw(arg).id) : log('Buildings: ' + D.towers.map((t) => t.id).join(', '));
+  if (c === 'UNISOLATE') return isolate(null);
+  if (c === 'SELECT') return tw(arg) ? select(tw(arg).id, null) : log('Buildings: ' + D.towers.map((t) => t.id).join(', '));
+  if (c === 'LIST') { D.towers.forEach((t) => log(`${t.id}: ${t.label}, H ${t.H} m, ${t.flats} flats, footprint ${t.footprint} m²`)); return; }
+  if (c === 'SHOT') return shot();
+  if (c === 'HELP' || c === '?') return log(HELP);
+  log(`Unknown command "${c}". Press F1 or type HELP.`);
+}
+const cmdHist = []; let cmdIdx = 0;
+$('cmdin').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { const v = $('cmdin').value; if (v.trim()) { cmdHist.push(v); cmdIdx = cmdHist.length; } $('cmdin').value = ''; run(v); $('cmdin').blur(); }
+  else if (e.key === 'ArrowUp') { cmdIdx = Math.max(0, cmdIdx - 1); $('cmdin').value = cmdHist[cmdIdx] || ''; e.preventDefault(); }
+  else if (e.key === 'ArrowDown') { cmdIdx = Math.min(cmdHist.length, cmdIdx + 1); $('cmdin').value = cmdHist[cmdIdx] || ''; e.preventDefault(); }
+  else if (e.key === 'Escape') { $('cmdin').value = ''; $('cmdin').blur(); }
+  e.stopPropagation();
+});
+window.addEventListener('keydown', (e) => { if (e.key === 'F1') { e.preventDefault(); log(HELP); } });
+
+// ------------------------------------------------------------------ screenshot / full screen
+function shot() {
+  render(); const a = document.createElement('a'); a.download = (D.summary.name || 'scheme').replace(/\W+/g, '_') + '_3d.png';
+  a.href = canvas.toDataURL('image/png'); a.click(); log('Saved ' + a.download);
+}
+$('bShot').onclick = shot;
+$('menu').onclick = () => $('ribbon').classList.toggle('open');
+document.querySelectorAll('#ribbon button, #ribbon select').forEach((el) => el.addEventListener('click', () => {
+  if (window.innerWidth <= 800 && el.tagName === 'BUTTON') $('ribbon').classList.remove('open'); }));
+$('bFull').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+
+// ------------------------------------------------------------------ loop
+function resize() {
+  const w = view.clientWidth, h = Math.max(1, view.clientHeight);
+  renderer.setSize(w, h, false); pcam.aspect = w / h; pcam.updateProjectionMatrix();
+  if (cam === ocam) setOrthoFrustum((ocam.top - ocam.bottom) / 2);
+}
+new ResizeObserver(resize).observe(view);
+const tmp = new THREE.Vector3();
+function render() {
+  renderer.render(scene, cam);
+  const dir = tmp.copy(cam.position).sub(controls.target).normalize();
+  cubeC.position.copy(dir).multiplyScalar(6.2); cubeC.up.copy(cam.up); cubeC.lookAt(0, 0, 0); cubeR.render(cubeS, cubeC);
+  ucsC.position.copy(dir).multiplyScalar(4); ucsC.lookAt(0, 0, 0); ucsR.render(ucsS, ucsC);
+  const s = Math.max(0.12, cam.isOrthographicCamera ? (ocam.top - ocam.bottom) / ocam.zoom / 180 : cam.position.distanceTo(controls.target) / 260);
+  measures.children.forEach((m) => { if (m.userData.dot) m.scale.setScalar(s); });
+  for (const m of mLabels) {
+    const p = m.p.clone().project(cam);
+    m.el.style.display = p.z < 1 ? 'block' : 'none';
+    m.el.style.left = ((p.x + 1) / 2 * view.clientWidth) + 'px'; m.el.style.top = ((1 - p.y) / 2 * view.clientHeight) + 'px';
+  }
+}
+function loop(now) {
+  if (anim) {
+    const k = Math.min(1, (now - anim.t0) / 450), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    cam.position.lerpVectors(anim.p0, anim.p1, e); controls.target.lerpVectors(anim.q0, anim.q1, e);
+    if (k >= 1) anim = null;
+  }
+  controls.update(); render(); requestAnimationFrame(loop);
+}
+resize(); setStyle('edges'); rebuildLayerUI(); showProps(null, null);
+goView(VIEWS.sw, undefined, false);
+log(`${D.summary.name}: ${D.towers.length} building(s), ${D.instances.length} floors. Type HELP for commands.`);
+window.__viewer = { run, setStyle, goView, setSection, VIEWS, select, ready: true };
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

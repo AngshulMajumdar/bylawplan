@@ -1,0 +1,203 @@
+{
+ "name": "Model Manipur Unified Building Bye-laws 2024 \u2014 residential (cl. 54)",
+ "authority": "MMUBBL 2024 cl.54 residential table (largest band 2001-2500 m2 applied to larger plots): FAR 2.5, height 25 m (G+7), front 8.0, rear 4.5, sides 4.5/4.0 m; smaller bands as tabled. High-rise > 15 m (cl.51). Stair 1.0 m for dwellings (Table 56.1). Parking 1 car per 60 m2 floor space (s.75). Open air space between buildings of one owner = half the tallest height (cl.41). Filled from MBBL 2016 / NBC 2016 (not read from this jurisdiction's text): coverage (none stated), corridors, travel distance, lifts, refuge, rooms.",
+ "options": [],
+ "jurisdictions": [],
+ "custom": [],
+ "rules": {
+  "setback.front": {
+   "table": {
+    "by": "plot_area",
+    "bounds": "(]",
+    "rows": [
+     [
+      null,
+      750,
+      4.0
+     ],
+     [
+      750,
+      1000,
+      5.0
+     ],
+     [
+      1000,
+      1500,
+      6.0
+     ],
+     [
+      1500,
+      2000,
+      7.0
+     ],
+     [
+      2000,
+      null,
+      8.0
+     ]
+    ]
+   }
+  },
+  "setback.rear": {
+   "table": {
+    "by": "plot_area",
+    "bounds": "(]",
+    "rows": [
+     [
+      null,
+      750,
+      3.0
+     ],
+     [
+      750,
+      1000,
+      4.5
+     ],
+     [
+      1000,
+      1500,
+      4.5
+     ],
+     [
+      1500,
+      2000,
+      4.5
+     ],
+     [
+      2000,
+      null,
+      4.5
+     ]
+    ]
+   }
+  },
+  "setback.side": {
+   "table": {
+    "by": "plot_area",
+    "bounds": "(]",
+    "rows": [
+     [
+      null,
+      750,
+      2.4
+     ],
+     [
+      750,
+      1000,
+      4.2
+     ],
+     [
+      1000,
+      1500,
+      4.5
+     ],
+     [
+      1500,
+      2000,
+      4.5
+     ],
+     [
+      2000,
+      null,
+      4.5
+     ]
+    ]
+   }
+  },
+  "separation": "0.5 * max(Ha, Hb)",
+  "separation.own_open_spaces": false,
+  "high_rise": "H > 15",
+  "fire_tender_path": "6.0",
+  "stairs.count": "2 if H > 15 else 1",
+  "stairs.width": 1.0,
+  "travel.max": "22.5 if use == 'residential' else 30.0",
+  "corridor.width": 1.5,
+  "lift.required": "H > 15",
+  "fire_lift.required": "H > 15",
+  "refuge.required": "H > 24",
+  "refuge.from_height": 24.0,
+  "refuge.every_height": 15.0,
+  "refuge.area_fraction": 0.04,
+  "parking.residential": "ceil(A_far / 60)",
+  "parking.commercial": "ceil(A_com / 100 * 2.0)",
+  "parking.ecs_area_basement": 32.0,
+  "parking.ecs_area_stilt": 28.0,
+  "basement.max_levels": 2,
+  "rooms.habitable_area": 9.5,
+  "rooms.habitable_width": 2.4,
+  "rooms.habitable2_area": 7.5,
+  "rooms.habitable2_width": 2.1,
+  "rooms.kitchen_area": 5.0,
+  "rooms.kitchen_width": 1.8,
+  "rooms.bath_area": 2.8,
+  "rooms.bath_width": 1.2,
+  "rooms.min_clear_height": 2.75,
+  "far": {
+   "table": {
+    "by": "plot_area",
+    "bounds": "(]",
+    "rows": [
+     [
+      null,
+      750,
+      2.0
+     ],
+     [
+      750,
+      1000,
+      2.0
+     ],
+     [
+      1000,
+      1500,
+      2.5
+     ],
+     [
+      1500,
+      2000,
+      2.5
+     ],
+     [
+      2000,
+      null,
+      2.5
+     ]
+    ]
+   }
+  },
+  "height.max": {
+   "table": {
+    "by": "plot_area",
+    "bounds": "(]",
+    "rows": [
+     [
+      null,
+      750,
+      13.0
+     ],
+     [
+      750,
+      1000,
+      16.0
+     ],
+     [
+      1000,
+      1500,
+      19.0
+     ],
+     [
+      1500,
+      2000,
+      22.0
+     ],
+     [
+      2000,
+      null,
+      25.0
+     ]
+    ]
+   }
+  }
+ },
+ "refs": {}
+}

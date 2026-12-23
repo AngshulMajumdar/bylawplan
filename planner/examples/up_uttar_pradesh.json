@@ -1,0 +1,322 @@
+{
+ "name": "Uttar Pradesh Model Building Byelaws 2025 \u2014 group housing",
+ "authority": "UP Development Authorities. juris: 'built-up' | 'non-built-up'",
+ "options": [
+  {
+   "name": "purchasable",
+   "label": "Buy purchasable FAR",
+   "default": true
+  },
+  {
+   "name": "premium",
+   "label": "Buy premium purchasable FAR",
+   "default": false
+  },
+  {
+   "name": "zdp",
+   "label": "Plot is part of a zonal development plan",
+   "default": true
+  }
+ ],
+ "jurisdictions": [
+  "non-built-up",
+  "built-up"
+ ],
+ "custom": [
+  {
+   "id": "U3",
+   "scope": "tower",
+   "require": "length <= 200",
+   "label": "block length <= 200 m",
+   "clause": "3.2.4.9 n.3"
+  },
+  {
+   "id": "U10",
+   "scope": "site",
+   "require": "far_com <= 0.05 * far_area",
+   "label": "commercial <= 5% of FAR",
+   "clause": "4.2.8 n.3"
+  },
+  {
+   "id": "U11",
+   "scope": "tower",
+   "require": "com_floors <= 1",
+   "when": "use != 'commercial'",
+   "label": "commercial on ground floor only",
+   "clause": "4.2.8 n.3"
+  },
+  {
+   "id": "U13",
+   "scope": "unit",
+   "require": "balcony_depth <= 2.0",
+   "label": "balcony <= 2 m (buildings may be < 9 m apart)",
+   "clause": "4.2.8 n.7"
+  },
+  {
+   "id": "U14a",
+   "scope": "site",
+   "require": "units_1RK >= 0.10 * units",
+   "when": "use == 'residential'",
+   "label": "EWS >= 10% of units",
+   "clause": "4.2.8 n.8"
+  },
+  {
+   "id": "U14b",
+   "scope": "site",
+   "require": "units_1BHK >= 0.10 * units",
+   "when": "use == 'residential'",
+   "label": "LIG >= 10% of units",
+   "clause": "4.2.8 n.8"
+  },
+  {
+   "id": "U14c",
+   "scope": "unit",
+   "require": "A >= 35 and A < 45",
+   "when": "utype == '1BHK'",
+   "label": "LIG carpet 35-45 m2",
+   "clause": "4.3.3"
+  },
+  {
+   "id": "U16",
+   "scope": "tower",
+   "require": "H <= 17.5",
+   "when": "inclusive and juris == 'built-up'",
+   "label": "EWS/LIG building <= 17.5 m in built-up area",
+   "clause": "4.3.7(ii)"
+  },
+  {
+   "id": "U21",
+   "scope": "site",
+   "require": "plot_area >= (1000 if juris == 'built-up' else 1500) and road >= (9 if juris == 'built-up' else 12)",
+   "label": "minimum plot and road",
+   "clause": "4.2.2/4.2.3"
+  }
+ ],
+ "rules": {
+  "setback.front": {
+   "table": {
+    "by": "H",
+    "bounds": "[)",
+    "rows": [
+     [
+      null,
+      15.0001,
+      5.0
+     ],
+     [
+      15.0001,
+      17.5,
+      5.0
+     ],
+     [
+      17.5,
+      21,
+      6.0
+     ],
+     [
+      21,
+      27,
+      7.0
+     ],
+     [
+      27,
+      33,
+      8.0
+     ],
+     [
+      33,
+      39,
+      9.0
+     ],
+     [
+      39,
+      45,
+      10.0
+     ],
+     [
+      45,
+      51,
+      11.0
+     ],
+     [
+      51,
+      null,
+      12.0
+     ]
+    ]
+   }
+  },
+  "setback.rear": {
+   "table": {
+    "by": "H",
+    "bounds": "[)",
+    "rows": [
+     [
+      null,
+      15.0001,
+      5.0
+     ],
+     [
+      15.0001,
+      17.5,
+      5.0
+     ],
+     [
+      17.5,
+      21,
+      6.0
+     ],
+     [
+      21,
+      27,
+      7.0
+     ],
+     [
+      27,
+      33,
+      8.0
+     ],
+     [
+      33,
+      39,
+      9.0
+     ],
+     [
+      39,
+      45,
+      10.0
+     ],
+     [
+      45,
+      51,
+      11.0
+     ],
+     [
+      51,
+      null,
+      12.0
+     ]
+    ]
+   }
+  },
+  "setback.side": {
+   "table": {
+    "by": "H",
+    "bounds": "[)",
+    "rows": [
+     [
+      null,
+      15.0001,
+      5.0
+     ],
+     [
+      15.0001,
+      17.5,
+      5.0
+     ],
+     [
+      17.5,
+      21,
+      6.0
+     ],
+     [
+      21,
+      27,
+      7.0
+     ],
+     [
+      27,
+      33,
+      8.0
+     ],
+     [
+      33,
+      39,
+      9.0
+     ],
+     [
+      39,
+      45,
+      10.0
+     ],
+     [
+      45,
+      51,
+      11.0
+     ],
+     [
+      51,
+      null,
+      12.0
+     ]
+    ]
+   }
+  },
+  "height.max": "inf",
+  "far": "(2.5 + (1.25 if road >= 12 else 0) * opt_purchasable + (1.25 if 12 <= road < 24 else (3.75 if road >= 24 else 0)) * opt_premium) if juris == 'non-built-up' else (1.5 + (0.3 if road < 12 else (0.75 if road < 24 else 1.5)) * opt_purchasable + (0.3 if road < 12 else (0.75 if road < 24 else 2.25)) * opt_premium)",
+  "coverage": null,
+  "separation": "max(side(Ha), 6.0)",
+  "separation.own_open_spaces": false,
+  "high_rise": "H > 15",
+  "fire_tender_path": 6.0,
+  "green.fraction": "(0.10 if opt_zdp else 0.15) if plot_area >= 3000 else 0.0",
+  "parking.unit": {
+   "table": {
+    "by": "A",
+    "rows": [
+     [
+      null,
+      35,
+      0.08695652173913043
+     ],
+     [
+      35,
+      45,
+      0.17391304347826086
+     ],
+     [
+      45,
+      50,
+      0.08695652173913043
+     ],
+     [
+      50,
+      100,
+      1.0
+     ],
+     [
+      100,
+      150,
+      1.25
+     ],
+     [
+      150,
+      null,
+      1.5
+     ]
+    ]
+   }
+  },
+  "parking.residential": "sum_unit * 1.10",
+  "parking.commercial": "A_com / 100 * 2.0",
+  "parking.ecs_area_basement": 32.0,
+  "parking.ecs_area_stilt": 28.0,
+  "basement.setback": "6.0 if plot_area >= 1500 else 0.0",
+  "basement.max_levels": 3,
+  "exempt.balcony_max_depth": 2.0,
+  "exempt.lift_lobby_max": 10.0,
+  "inclusionary.fraction": "0.06 if use == 'residential' else 0.0",
+  "inclusionary.extra_far": true,
+  "inclusionary.unit_area_min": 30.0,
+  "inclusionary.unit_area_max": 34.9,
+  "stairs.count": "2 if H > 15 else 1",
+  "stairs.width": 1.5,
+  "travel.max": "22.5 if use == 'residential' else 30.0",
+  "corridor.width": 1.5,
+  "lift.required": "H > 15",
+  "rooms.min_clear_height": 2.75,
+  "refuge.required": "H > 24",
+  "fire_lift.required": "H > 15"
+ },
+ "refs": {}
+}

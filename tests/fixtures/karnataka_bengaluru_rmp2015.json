@@ -1,0 +1,464 @@
+{
+  "name": "Bengaluru: RMP-2015 Zoning Regulations (G.O. UDD 540 BEM AA SE 2004) + premium FAR (UDD 78 MNJ 2024(E), 21.02.2025) + BMP Building Bye-laws 2003",
+  "authority": "Bengaluru LPA (BDA / Greater Bengaluru Authority corporations). Zone via juris: R-Main | R-Mixed | C-Business. Sources: RMP-2015 Vol. III (NGT record copy), indiankanoon BMP Bye-laws 2003, opencity premium FAR gazette",
+  "options": [
+    {
+      "name": "premium",
+      "label": "Buy premium FAR (Table 27)",
+      "default": false
+    },
+    {
+      "name": "tdr",
+      "label": "Load DRC/TDR with premium FAR (Table 27)",
+      "default": false
+    }
+  ],
+  "rules": {
+    "setback.front": {
+      "cases": [
+        {
+          "if": "Hmax <= 11.5",
+          "value": "5.0 if plot_area > 4000 else (1.0 if plot_depth <= 9 else 0.12 * plot_depth)"
+        }
+      ],
+      "else": {
+        "table": {
+          "by": "Hmax",
+          "rows": [
+            [
+              11.5,
+              15,
+              5.0
+            ],
+            [
+              15,
+              18,
+              6.0
+            ],
+            [
+              18,
+              21,
+              7.0
+            ],
+            [
+              21,
+              24,
+              8.0
+            ],
+            [
+              24,
+              27,
+              9.0
+            ],
+            [
+              27,
+              30,
+              10.0
+            ],
+            [
+              30,
+              35,
+              11.0
+            ],
+            [
+              35,
+              40,
+              12.0
+            ],
+            [
+              40,
+              45,
+              13.0
+            ],
+            [
+              45,
+              50,
+              14.0
+            ],
+            [
+              50,
+              null,
+              16.0
+            ]
+          ]
+        }
+      }
+    },
+    "setback.rear": {
+      "cases": [
+        {
+          "if": "Hmax <= 11.5",
+          "value": "5.0 if plot_area > 4000 else ((0.0 if plot_depth <= 6 else 1.0) if plot_depth <= 9 else 0.08 * plot_depth)"
+        }
+      ],
+      "else": {
+        "table": {
+          "by": "Hmax",
+          "rows": [
+            [
+              11.5,
+              15,
+              5.0
+            ],
+            [
+              15,
+              18,
+              6.0
+            ],
+            [
+              18,
+              21,
+              7.0
+            ],
+            [
+              21,
+              24,
+              8.0
+            ],
+            [
+              24,
+              27,
+              9.0
+            ],
+            [
+              27,
+              30,
+              10.0
+            ],
+            [
+              30,
+              35,
+              11.0
+            ],
+            [
+              35,
+              40,
+              12.0
+            ],
+            [
+              40,
+              45,
+              13.0
+            ],
+            [
+              45,
+              50,
+              14.0
+            ],
+            [
+              50,
+              null,
+              16.0
+            ]
+          ]
+        }
+      }
+    },
+    "setback.side": {
+      "cases": [
+        {
+          "if": "Hmax <= 11.5",
+          "value": "5.0 if plot_area > 4000 else (1.0 if plot_width <= 9 else 0.08 * plot_width)"
+        }
+      ],
+      "else": {
+        "table": {
+          "by": "Hmax",
+          "rows": [
+            [
+              11.5,
+              15,
+              5.0
+            ],
+            [
+              15,
+              18,
+              6.0
+            ],
+            [
+              18,
+              21,
+              7.0
+            ],
+            [
+              21,
+              24,
+              8.0
+            ],
+            [
+              24,
+              27,
+              9.0
+            ],
+            [
+              27,
+              30,
+              10.0
+            ],
+            [
+              30,
+              35,
+              11.0
+            ],
+            [
+              35,
+              40,
+              12.0
+            ],
+            [
+              40,
+              45,
+              13.0
+            ],
+            [
+              45,
+              50,
+              14.0
+            ],
+            [
+              50,
+              null,
+              16.0
+            ]
+          ]
+        }
+      }
+    },
+    "height.max": "15.0 if road < 9 else inf",
+    "far": {
+      "cases": [
+        {
+          "if": "juris == 'R-Main' and plot_area > 20000",
+          "value": "step(road, [[12, 2.0], [18, 2.25], [24, 2.5], [30, 3.0]], 3.25) * (1 + (0.0 if road <= 9 else (0.2 if road <= 12 else (0.3 if road <= 18 else 0.4))) * opt_premium + (0.0 if road <= 12 else (0.1 if road <= 18 else 0.2)) * opt_premium * opt_tdr)"
+        },
+        {
+          "if": "juris == 'R-Main'",
+          "value": "min(step(plot_area, [[360, 1.75], [1000, 2.25], [2000, 2.5], [4000, 3.0], [20000, 3.25]]), step(road, [[12, 1.75], [18, 2.25], [24, 2.5], [30, 3.0]], 3.25)) * (1 + (0.0 if road <= 9 else (0.2 if road <= 12 else (0.3 if road <= 18 else 0.4))) * opt_premium + (0.0 if road <= 12 else (0.1 if road <= 18 else 0.2)) * opt_premium * opt_tdr)"
+        },
+        {
+          "if": "juris == 'R-Mixed'",
+          "value": "step(road, [[12, 1.75], [18, 2.25], [24, 2.5], [30, 3.0]], 3.25) * (1 + (0.0 if road <= 9 else (0.2 if road <= 12 else (0.3 if road <= 18 else 0.4))) * opt_premium + (0.0 if road <= 12 else (0.1 if road <= 18 else 0.2)) * opt_premium * opt_tdr)"
+        },
+        {
+          "if": "juris == 'C-Business' and plot_area > 12000",
+          "value": "step(road, [[9, 1.5], [12, 1.75], [15, 2.0], [18, 2.25], [24, 2.5], [30, 3.0]], 3.25) * (1 + (0.0 if road <= 9 else (0.2 if road <= 12 else (0.3 if road <= 18 else 0.4))) * opt_premium + (0.0 if road <= 12 else (0.1 if road <= 18 else 0.2)) * opt_premium * opt_tdr)"
+        },
+        {
+          "if": "juris == 'C-Business'",
+          "value": "step(road, [[9, 1.5], [12, 1.75], [18, 2.25], [24, 2.5], [30, 3.0]], 3.25) * (1 + (0.0 if road <= 9 else (0.2 if road <= 12 else (0.3 if road <= 18 else 0.4))) * opt_premium + (0.0 if road <= 12 else (0.1 if road <= 18 else 0.2)) * opt_premium * opt_tdr)"
+        }
+      ]
+    },
+    "coverage": {
+      "cases": [
+        {
+          "if": "juris == 'R-Main' and plot_area > 20000",
+          "value": "step(road, [[12, 0.60], [24, 0.55]], 0.50)"
+        },
+        {
+          "if": "juris == 'R-Main'",
+          "value": "step(plot_area, [[360, 0.75], [1000, 0.65], [2000, 0.60], [4000, 0.55]], 0.50)"
+        },
+        {
+          "if": "juris == 'R-Mixed'",
+          "value": "step(road, [[12, 0.70], [18, 0.65], [24, 0.60], [30, 0.55]], 0.50)"
+        },
+        {
+          "if": "juris == 'C-Business' and plot_area > 12000",
+          "value": "step(road, [[9, 0.60], [15, 0.55], [24, 0.50]], 0.45)"
+        },
+        {
+          "if": "juris == 'C-Business'",
+          "value": "step(road, [[9, 0.55], [18, 0.50], [24, 0.45]], 0.40)"
+        }
+      ]
+    },
+    "separation": "Ha / 2",
+    "separation.own_open_spaces": false,
+    "high_rise": "n + (1 if P > 0 else 0) >= 5",
+    "fire_tender_path": 6.0,
+    "stairs.count": "2 if H >= 15 else 1",
+    "stairs.width": "1.0 if use == 'residential' else 1.5",
+    "stairs.on_external_face": false,
+    "stairs.riser_max": "0.19 if use == 'residential' else 0.15",
+    "stairs.tread_min": "0.25 if use == 'residential' else 0.30",
+    "stairs.risers_per_flight_max": 15,
+    "travel.max": "22.5 if use == 'residential' else 30.0",
+    "travel.from": "unit_door",
+    "dead_end.max": "11.25 if use == 'residential' else 15.0",
+    "exit_separation.max": null,
+    "corridor.width": "1.5 if use == 'residential' else 2.0",
+    "lift.required": "H >= 15 or n + (1 if P > 0 else 0) > 4",
+    "lift.min": 1,
+    "lift.units_per_lift": null,
+    "lift.area_per_lift": null,
+    "parking.unit": "0.5 if A * 1.25 <= 50 else (1 if A * 1.25 <= 150 else 1 + floor((A * 1.25 - 150) / 150) + (1 if (A * 1.25 - 150) - 150 * floor((A * 1.25 - 150) / 150) > 75 else 0))",
+    "parking.residential": "sum_unit * 1.10",
+    "parking.commercial": "ceil(A_com / 50)",
+    "parking.ecs_area_basement": 30.0,
+    "parking.ecs_area_stilt": 25.0,
+    "green.fraction": "0.10 if plot_area > 20000 else 0.0",
+    "basement.within_open_spaces": true,
+    "basement.max_levels": 2,
+    "rooms.habitable_area": {
+      "cases": [
+        {
+          "if": "plot_area <= 120",
+          "value": 8.0
+        }
+      ],
+      "else": null
+    },
+    "rooms.habitable_width": {
+      "cases": [
+        {
+          "if": "plot_area <= 120",
+          "value": 2.4
+        }
+      ],
+      "else": null
+    },
+    "rooms.kitchen_area": 5.0,
+    "rooms.kitchen_width": 1.8,
+    "rooms.bath_area": 2.0,
+    "rooms.bath_width": 1.2,
+    "rooms.min_clear_height": 2.75,
+    "exempt.stairs": true,
+    "exempt.lifts": true,
+    "exempt.lift_lobby_max": 0.0,
+    "exempt.balcony_max_depth": 0.0,
+    "exempt.refuge": false,
+    "exempt.stilt_parking": true
+  },
+  "refs": {
+    "setback": {
+      "clause": "RMP-2015 ZR 3.1 Table 8 (up to 11.5 m; plots over 4000 sqm: 5 m on all sides) and Table 9 (above 11.5 m, all round); 3.6(ii): setbacks applied with reference to the tallest building on the site. Stilt height counted in H (8.1(a)(iii)); the 2025 amendment excluding stilt height is not applied",
+      "source": "extracted"
+    },
+    "height.max": {
+      "clause": "Table 10 note (b) 11.5 m on roads < 9 m, as amended 2025 to 15 m including stilt (reported, Cyril Amarchand Mangaldas, Feb 2026)",
+      "source": "extracted+assumption"
+    },
+    "far": {
+      "clause": "Table 10 (R-Main: lower of plot-size row and road-width row, 3.4(iii),(iv)), Table 12 (R-Mixed, by road), Table 14 (C-Business, by road); Table 20 for residential plots over 20,000 sqm; premium FAR Table 27 (multiples of permissible FAR)",
+      "source": "extracted"
+    },
+    "coverage": {
+      "clause": "Tables 10, 12, 14, 20",
+      "source": "extracted"
+    },
+    "separation": {
+      "clause": "3.6(i): 1/2 the height of the tallest building between the buildings under consideration",
+      "source": "extracted"
+    },
+    "high_rise": {
+      "clause": "BMP Bye-laws 2003, 2.46: ground floor plus four or more floors (stilt counted as the ground floor)",
+      "source": "extracted+assumption"
+    },
+    "fire_tender_path": {
+      "clause": "not found in the texts read; NBC 6 m used",
+      "source": "default"
+    },
+    "stairs.count": {
+      "clause": "Bye-law 21.5(ii): two exits for buildings 15 m or taller",
+      "source": "extracted"
+    },
+    "stairs.width": {
+      "clause": "Bye-law 20.6(1): residential 1.0 m, other buildings 1.5 m",
+      "source": "extracted"
+    },
+    "stairs.riser_max": {
+      "clause": "Bye-law 20.6: 19 cm residential, 15 cm other",
+      "source": "extracted"
+    },
+    "stairs.tread_min": {
+      "clause": "Bye-law 20.6: 25 cm residential, 30 cm other",
+      "source": "extracted"
+    },
+    "stairs.risers_per_flight_max": {
+      "clause": "Bye-law 20.6: not more than 15 risers per flight",
+      "source": "extracted"
+    },
+    "travel.max": {
+      "clause": "Bye-law 21.2, Table 14: residential 22.5 m, commercial 30 m (business 45 m not used)",
+      "source": "extracted"
+    },
+    "dead_end.max": {
+      "clause": "Bye-law Table 14 note (1): half the travel distance",
+      "source": "extracted"
+    },
+    "corridor.width": {
+      "clause": "Bye-law 21.12 sets corridor width relative to exit doors (twice the door width; doors 0.75 m residential / 1.0 m other, 21.6(b)); fixed minimum is an interpretation",
+      "source": "assumption"
+    },
+    "lift.required": {
+      "clause": "Bye-law 20.7: 15 m or more, or more than G+3",
+      "source": "extracted"
+    },
+    "refuge": {
+      "clause": "not found in the RMP-2015 regulations or bye-law sections read (NBC applies through the Fire Force NOC)",
+      "source": "assumption"
+    },
+    "fire_lift": {
+      "clause": "not found in the texts read",
+      "source": "assumption"
+    },
+    "parking.unit": {
+      "clause": "ZR Table 23 item 13: one car per DU of 50-150 sqm floor area, an additional car when the part exceeds 50% of the limit; DU under 50 sqm: one car per two DUs. Floor area (3.3(i)) includes walls and common areas: carpet x 1.25 used",
+      "source": "extracted+assumption"
+    },
+    "parking.residential": {
+      "clause": "ZR Table 23 item 13(C): 10% additional for visitors",
+      "source": "extracted"
+    },
+    "parking.commercial": {
+      "clause": "ZR Table 23 items 2, 8: retail / office 1 car per 50 sqm floor area",
+      "source": "extracted"
+    },
+    "parking.ecs_area_basement": {
+      "clause": "car space 2.5 x 5.5 m (Table 23); circulation allowance is a design default",
+      "source": "default"
+    },
+    "parking.ecs_area_stilt": {
+      "clause": "as above",
+      "source": "default"
+    },
+    "green.fraction": {
+      "clause": "ZR 7.1(1): 10% park and open space for residential development plans over 20,000 sqm",
+      "source": "extracted"
+    },
+    "basement.within_open_spaces": {
+      "clause": "Bye-law 18.4/18.5: basement not to extend beyond the prescribed setbacks",
+      "source": "extracted"
+    },
+    "basement.max_levels": {
+      "clause": "Bye-law 18.2, 18.13: one basement, one more for buildings over five floors (max two)",
+      "source": "extracted"
+    },
+    "rooms": {
+      "clause": "Bye-law 20.1-20.3: habitable 8.0 sqm / 2.4 m for plots up to 120 sqm (silent for larger plots); kitchen 5.0 sqm / 1.8 m with separate dining; combined bath+WC 2.0 sqm / 1.2 m",
+      "source": "extracted"
+    },
+    "rooms.min_clear_height": {
+      "clause": "Bye-law 20.1(2): 2.75 m",
+      "source": "extracted"
+    },
+    "exempt.stairs": {
+      "clause": "ZR 3.4(ii): main staircase room, lift shaft/wells exempt",
+      "source": "extracted"
+    },
+    "exempt.balcony_max_depth": {
+      "clause": "ZR 3.4(i): FAR includes open balconies",
+      "source": "extracted"
+    },
+    "exempt.stilt_parking": {
+      "clause": "ZR 8.1(a)(i)",
+      "source": "extracted"
+    }
+  },
+  "jurisdictions": [
+    "R-Main",
+    "R-Mixed",
+    "C-Business"
+  ]
+}

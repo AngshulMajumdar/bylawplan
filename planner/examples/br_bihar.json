@@ -1,0 +1,61 @@
+{
+ "name": "Bihar Building Byelaws 2026",
+ "authority": "Draft byelaws (state.bihar.gov.in) + PTI report of cabinet approval. Units > 100 m2: 1.5 ECS assumed.",
+ "options": [
+  {
+   "name": "premium",
+   "label": "Buy premium FAR",
+   "default": true
+  }
+ ],
+ "jurisdictions": [],
+ "custom": [
+  {
+   "id": "BR7",
+   "scope": "site",
+   "require": "basement_dist >= max(2.0, basement_levels * 3.3 / 2)",
+   "when": "basement_levels > 0",
+   "label": "basement setback >= max(2 m, depth/2)",
+   "clause": "basement"
+  },
+  {
+   "id": "BR8",
+   "scope": "site",
+   "require": "road >= 9",
+   "label": "group housing road >= 9 m",
+   "clause": "T12"
+  }
+ ],
+ "rules": {
+  "high_rise": "(H >= 17.5) if P > 0 else (H >= 15)",
+  "fire_tender_path": 6.0,
+  "stairs.count": "2 if H > 15 else 1",
+  "stairs.width": 1.25,
+  "travel.max": 30.0,
+  "corridor.width": 1.5,
+  "lift.required": "H > 15",
+  "fire_lift.required": "H > 15",
+  "refuge.required": "H > 24",
+  "refuge.from_height": 24.0,
+  "refuge.every_height": 15.0,
+  "refuge.area_fraction": 0.04,
+  "rooms.min_clear_height": 2.75,
+  "parking.commercial": "A_com / 100 * 2.0",
+  "parking.ecs_area_basement": 32.0,
+  "parking.ecs_area_stilt": 28.0,
+  "basement.max_levels": 3,
+  "separation.own_open_spaces": false,
+  "coverage": null,
+  "green.fraction": 0.0,
+  "far": "4.0 if opt_premium else 3.0",
+  "height.max": "inf",
+  "setback.front": "step(H, [[15, 3.0], [21, 6.0]], 7.5)",
+  "setback.rear": "step(H, [[15, 3.0], [18, 3.66], [21, 4.0], [24, 4.5]], 6.0)",
+  "setback.side": "step(H, [[15, 3.0], [18, 3.66], [21, 4.0], [24, 4.5]], 6.0)",
+  "separation": "side(Ha)",
+  "parking.unit": "1.0 if A <= 100 else 1.5",
+  "parking.residential": "sum_unit * 1.10",
+  "basement.setback": "max(2.0, basement_levels * 3.3 / 2)"
+ },
+ "refs": {}
+}

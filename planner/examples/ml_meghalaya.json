@@ -1,0 +1,155 @@
+{
+ "name": "Meghalaya Building Bye-Laws 2021 (as amended 2024-25) \u2014 apartments",
+ "authority": "MBBL-Meghalaya 2021 Table D-2 apartments: FAR 2, coverage 50%, 6 floors; 2024 amendment: 21 m. Table D-3 setbacks by plot (sq ft) and road (footpath / single / double / four / six lane): above 50,000 sq ft front 6/6/6/6/9, rear 6, sides 6. Table D-1: apartments 1 space per 100 m2. B9: stairs 1.2 m (apartments), corridor 1.2 m, travel 22.5 m, high-rise > 15 m with two staircases. Filled from MBBL 2016 / NBC 2016 (not read from this jurisdiction's text): separation (NBC table), lifts, refuge, rooms.",
+ "options": [],
+ "jurisdictions": [],
+ "custom": [],
+ "rules": {
+  "setback.front": {
+   "table": {
+    "by": "plot_area",
+    "bounds": "(]",
+    "rows": [
+     [
+      null,
+      185.806,
+      "step(road, [[3.5, 2.4], [7, 3.0], [14, 3.0], [21, 4.5]], 4.5)"
+     ],
+     [
+      185.806,
+      696.7725,
+      "step(road, [[3.5, 3.0], [7, 3.0], [14, 3.0], [21, 6.0]], 9.0)"
+     ],
+     [
+      696.7725,
+      1858.06,
+      "step(road, [[3.5, 3.0], [7, 4.0], [14, 4.0], [21, 6.0]], 9.0)"
+     ],
+     [
+      1858.06,
+      3251.605,
+      "step(road, [[3.5, 3.0], [7, 4.5], [14, 5.0], [21, 6.0]], 9.0)"
+     ],
+     [
+      3251.605,
+      4645.15,
+      "step(road, [[3.5, 3.0], [7, 6.0], [14, 6.0], [21, 6.0]], 9.0)"
+     ],
+     [
+      4645.15,
+      null,
+      "step(road, [[3.5, 6.0], [7, 6.0], [14, 6.0], [21, 6.0]], 9.0)"
+     ]
+    ]
+   }
+  },
+  "setback.rear": {
+   "table": {
+    "by": "plot_area",
+    "bounds": "(]",
+    "rows": [
+     [
+      null,
+      185.806,
+      1.8
+     ],
+     [
+      185.806,
+      464.515,
+      2.1
+     ],
+     [
+      464.515,
+      696.7725,
+      2.4
+     ],
+     [
+      696.7725,
+      3251.605,
+      3.0
+     ],
+     [
+      3251.605,
+      null,
+      6.0
+     ]
+    ]
+   }
+  },
+  "setback.side": {
+   "table": {
+    "by": "plot_area",
+    "bounds": "(]",
+    "rows": [
+     [
+      null,
+      185.806,
+      1.2
+     ],
+     [
+      185.806,
+      464.515,
+      1.8
+     ],
+     [
+      464.515,
+      696.7725,
+      2.1
+     ],
+     [
+      696.7725,
+      1858.06,
+      3.0
+     ],
+     [
+      1858.06,
+      3251.605,
+      4.5
+     ],
+     [
+      3251.605,
+      4645.15,
+      5.0
+     ],
+     [
+      4645.15,
+      null,
+      6.0
+     ]
+    ]
+   }
+  },
+  "separation": "step(max(Ha, Hb), [[10, 3.0], [15, 5.0], [18, 6.0], [21, 7.0], [24, 8.0], [27, 9.0], [30, 10.0], [35, 11.0], [40, 12.0], [45, 13.0], [50, 14.0]], 16.0)",
+  "separation.own_open_spaces": false,
+  "high_rise": "H > 15",
+  "fire_tender_path": "6.0",
+  "stairs.count": "2 if H > 15 else 1",
+  "stairs.width": 1.2,
+  "travel.max": 22.5,
+  "corridor.width": 1.2,
+  "lift.required": "H > 15",
+  "fire_lift.required": "H > 15",
+  "refuge.required": "H > 24",
+  "refuge.from_height": 24.0,
+  "refuge.every_height": 15.0,
+  "refuge.area_fraction": 0.04,
+  "parking.residential": "ceil(A_far / 100)",
+  "parking.commercial": "ceil(A_com / 100 * 2.0)",
+  "parking.ecs_area_basement": 32.0,
+  "parking.ecs_area_stilt": 28.0,
+  "basement.max_levels": 2,
+  "rooms.habitable_area": 9.5,
+  "rooms.habitable_width": 2.4,
+  "rooms.habitable2_area": 7.5,
+  "rooms.habitable2_width": 2.1,
+  "rooms.kitchen_area": 5.0,
+  "rooms.kitchen_width": 1.8,
+  "rooms.bath_area": 2.8,
+  "rooms.bath_width": 1.2,
+  "rooms.min_clear_height": 2.75,
+  "far": 2.0,
+  "coverage": 0.5,
+  "height.max": 21.0
+ },
+ "refs": {}
+}

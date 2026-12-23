@@ -1,0 +1,46 @@
+{
+ "name": "Assam Building Rules 2014",
+ "authority": "Rules 54, 66, 74. Height limit, separation, parking not found: none / side(Ha) / 1 ECS per flat (flagged).",
+ "options": [],
+ "jurisdictions": [],
+ "custom": [
+  {
+   "id": "AS1",
+   "scope": "site",
+   "require": "Hmax <= 11.5 or road >= 8",
+   "label": "apartment > 11.5 m: road >= 8 m",
+   "clause": "74(3)"
+  }
+ ],
+ "rules": {
+  "high_rise": "H >= 15",
+  "fire_tender_path": 6.0,
+  "stairs.count": "2 if H > 15 else 1",
+  "stairs.width": 1.25,
+  "travel.max": 30.0,
+  "corridor.width": 1.5,
+  "lift.required": "H > 15",
+  "fire_lift.required": "H > 15",
+  "refuge.required": "H > 24",
+  "refuge.from_height": 24.0,
+  "refuge.every_height": 15.0,
+  "refuge.area_fraction": 0.04,
+  "rooms.min_clear_height": 2.75,
+  "parking.commercial": "A_com / 100 * 2.0",
+  "parking.ecs_area_basement": 32.0,
+  "parking.ecs_area_stilt": 28.0,
+  "basement.max_levels": 3,
+  "separation.own_open_spaces": false,
+  "coverage": 0.4,
+  "green.fraction": 0.0,
+  "far": "2.0 if Hmax > 11.5 else 1.75",
+  "height.max": "inf",
+  "setback.front": 4.5,
+  "setback.rear": "min(6.0, 4.5 + 0.3 * ceil(max(0.0, H - 11.5) / 1.5))",
+  "setback.side": "min(4.5, 2.4 + 0.3 * ceil(max(0.0, H - 11.5) / 1.5))",
+  "separation": "side(Ha)",
+  "parking.unit": 1.0,
+  "parking.residential": "sum_unit"
+ },
+ "refs": {}
+}

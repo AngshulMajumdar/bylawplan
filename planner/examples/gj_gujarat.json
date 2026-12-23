@@ -1,0 +1,96 @@
+{
+ "name": "Gujarat CGDCR 2017 D1 R1",
+ "authority": "Part II Planning Regulations, Tables 6.5, 6.23-6.26, 6.45, 6.50. Stairs/refuge otherwise NBC defaults.",
+ "options": [
+  {
+   "name": "chargeable",
+   "label": "Buy chargeable FSI (to 2.7)",
+   "default": true
+  },
+  {
+   "name": "toz",
+   "label": "Plot in transit-oriented zone (FSI 4.0)",
+   "default": false
+  },
+  {
+   "name": "hd200",
+   "label": "Within 200 m of 18 m+ road in high-density zone (70 m)",
+   "default": false
+  }
+ ],
+ "jurisdictions": [],
+ "custom": [
+  {
+   "id": "GJ7",
+   "scope": "site",
+   "require": "green_largest >= 200 and green_largest_width >= 10",
+   "when": "plot_area >= 2000",
+   "label": "common plot >= 200 m2, sides >= 10 m",
+   "clause": "6.17.5"
+  }
+ ],
+ "rules": {
+  "high_rise": "H > 25",
+  "fire_tender_path": 6.0,
+  "stairs.count": "3 if H > 45 else (2 if H > 15 else 1)",
+  "stairs.width": 1.25,
+  "travel.max": 30.0,
+  "corridor.width": 1.5,
+  "lift.required": "H > 15",
+  "fire_lift.required": "H > 15",
+  "refuge.required": "H > 24",
+  "refuge.from_height": 24.0,
+  "refuge.every_height": 15.0,
+  "refuge.area_fraction": 0.04,
+  "rooms.min_clear_height": 2.75,
+  "parking.commercial": "A_com / 100 * 2.0",
+  "parking.ecs_area_basement": 32.0,
+  "parking.ecs_area_stilt": 28.0,
+  "basement.max_levels": 3,
+  "separation.own_open_spaces": false,
+  "coverage": null,
+  "green.fraction": "0.10 if plot_area >= 2000 else 0.0",
+  "far": "4.0 if opt_toz else (2.7 if opt_chargeable else 1.8)",
+  "height.max": {
+   "table": {
+    "by": "road",
+    "bounds": "[)",
+    "rows": [
+     [
+      null,
+      9,
+      10
+     ],
+     [
+      9,
+      12,
+      16.5
+     ],
+     [
+      12,
+      18,
+      30
+     ],
+     [
+      18,
+      36,
+      "70 if opt_hd200 else 45"
+     ],
+     [
+      36,
+      null,
+      70
+     ]
+    ]
+   }
+  },
+  "setback.front": "max(step(road, [[9, 2.5], [12, 3.0], [15, 3.0], [18, 4.5], [30, 6.0], [45, 7.5]], 9.0), step(H, [[16.5, 3.0], [25, 3.0 if plot_area <= 750 else 4.0], [45, 6.0]], 8.0))",
+  "setback.rear": "step(H, [[16.5, 3.0], [25, 3.0 if plot_area <= 750 else 4.0], [45, 6.0]], 8.0)",
+  "setback.side": "step(H, [[16.5, 3.0], [25, 3.0 if plot_area <= 750 else 4.0], [45, 6.0]], 8.0)",
+  "separation": "step(Ha, [[16.5, 4.5], [25, 6.0], [45, 9.0]], 12.0)",
+  "parking.residential": "0.20 * 1.10 * A_far / 32.0",
+  "basement.setback": 3.0,
+  "basement.setback_front": "max(3.0, step(road, [[9, 2.5], [12, 3.0], [15, 3.0], [18, 4.5], [30, 6.0], [45, 7.5]], 9.0))"
+ },
+ "refs": {}
+}

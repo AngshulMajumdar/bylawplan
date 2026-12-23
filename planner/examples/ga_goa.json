@@ -1,0 +1,49 @@
+{
+ "name": "Goa GLDBCR 2010",
+ "authority": "Table VIII, III, IV, 4.8. Parking not found: 1 ECS/flat (flagged).",
+ "options": [],
+ "jurisdictions": [
+  "S1",
+  "S2"
+ ],
+ "custom": [
+  {
+   "id": "GA5",
+   "scope": "site",
+   "require": "road >= 6",
+   "label": "road >= 6 m",
+   "clause": "T VIII"
+  }
+ ],
+ "rules": {
+  "high_rise": "H >= 15",
+  "fire_tender_path": 6.0,
+  "stairs.count": "2 if H > 15 else 1",
+  "stairs.width": 1.25,
+  "travel.max": 30.0,
+  "corridor.width": 1.5,
+  "lift.required": "H > 15",
+  "fire_lift.required": "H > 15",
+  "refuge.required": "H > 24",
+  "refuge.from_height": 24.0,
+  "refuge.every_height": 15.0,
+  "refuge.area_fraction": 0.04,
+  "rooms.min_clear_height": 2.75,
+  "parking.commercial": "A_com / 100 * 2.0",
+  "parking.ecs_area_basement": 32.0,
+  "parking.ecs_area_stilt": 28.0,
+  "basement.max_levels": 3,
+  "separation.own_open_spaces": false,
+  "coverage": 0.4,
+  "green.fraction": 0.0,
+  "far": "1.0 if juris == 'S1' else 0.8",
+  "height.max": "15.0 if juris == 'S1' else 11.5",
+  "setback.front": 3.0,
+  "setback.rear": "step(H, [[7.6, 3.0], [9, 3.5], [11.5, 4.0], [15, 5.0], [18, 5.5], [21, 6.0], [24, 6.5], [28, 7.4], [36, 8.0]], min(15.0, 8.0 + ceil((H - 36) / 4)))",
+  "setback.side": "step(H, [[7.6, 3.0], [9, 3.5], [11.5, 4.0], [15, 5.0], [18, 5.5], [21, 6.0], [24, 6.5], [28, 7.4], [36, 8.0]], min(15.0, 8.0 + ceil((H - 36) / 4)))",
+  "separation": "max(3.0, (Ha + Hb) / 4)",
+  "parking.unit": 1.0,
+  "parking.residential": "sum_unit"
+ },
+ "refs": {}
+}

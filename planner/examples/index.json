@@ -1,0 +1,320 @@
+[
+ {
+  "file": "wb_west_bengal.json",
+  "title": "West Bengal Municipal (Building) Rules, 2007 (base text, amendments not applied)",
+  "road": 30.0,
+  "options": {},
+  "code": "WB",
+  "kind": "State"
+ },
+ {
+  "file": "dl_delhi.json",
+  "title": "Delhi: MPD-2047 (notified S.O. 4597(E), 20.08.2026) + Unified Building Bye-Laws 2016 (amended to 12.02.2020)",
+  "road": 24.0,
+  "options": {},
+  "code": "DL",
+  "kind": "Union Territory"
+ },
+ {
+  "file": "ka_karnataka.json",
+  "title": "Bengaluru: RMP-2015 Zoning Regulations (G.O. UDD 540 BEM AA SE 2004) + premium FAR (UDD 78 MNJ 2024(E), 21.02.2025) + BMP Building Bye-laws 2003",
+  "road": 24.0,
+  "options": {},
+  "code": "KA",
+  "kind": "State"
+ },
+ {
+  "file": "mh_maharashtra.json",
+  "title": "Maharashtra UDCPR 2020 (non-congested area; as sanctioned 02.12.2020)",
+  "road": 24.0,
+  "options": {},
+  "code": "MH",
+  "kind": "State"
+ },
+ {
+  "file": "tn_tamil_nadu.json",
+  "title": "Tamil Nadu Combined Development and Building Rules, 2019 (G.O. Ms. 18, 04.02.2019; amendments not applied)",
+  "road": 24.0,
+  "options": {},
+  "code": "TN",
+  "kind": "State"
+ },
+ {
+  "file": "ts_telangana.json",
+  "title": "Telangana Building Rules 2012 as amended",
+  "road": 30.0,
+  "options": {},
+  "code": "TS",
+  "kind": "State"
+ },
+ {
+  "file": "gj_gujarat.json",
+  "title": "Gujarat CGDCR 2017 D1 R1",
+  "road": 24.0,
+  "options": {},
+  "code": "GJ",
+  "kind": "State"
+ },
+ {
+  "file": "rj_rajasthan.json",
+  "title": "Rajasthan Building Regulations 2020",
+  "road": 24.0,
+  "options": {},
+  "code": "RJ",
+  "kind": "State"
+ },
+ {
+  "file": "kl_kerala.json",
+  "title": "Kerala KMBR 2019",
+  "road": 18.0,
+  "options": {},
+  "code": "KL",
+  "kind": "State"
+ },
+ {
+  "file": "mp_madhya_pradesh.json",
+  "title": "MP Bhumi Vikas Rules 2012",
+  "road": 36.0,
+  "options": {},
+  "code": "MP",
+  "kind": "State"
+ },
+ {
+  "file": "pb_punjab.json",
+  "title": "Punjab PUDA Building Rules 2018",
+  "road": 30.0,
+  "options": {},
+  "code": "PB",
+  "kind": "State"
+ },
+ {
+  "file": "jh_jharkhand.json",
+  "title": "Jharkhand Building Byelaws 2016",
+  "road": 24.0,
+  "options": {},
+  "code": "JH",
+  "kind": "State"
+ },
+ {
+  "file": "jk_jammu_and_kashmir.json",
+  "title": "J&K UBBL 2021",
+  "road": 18.0,
+  "options": {},
+  "code": "JK",
+  "kind": "Union Territory"
+ },
+ {
+  "file": "hp_himachal_pradesh.json",
+  "title": "HP TCP Rules 2014 App. 7",
+  "road": 12.0,
+  "options": {},
+  "code": "HP",
+  "kind": "State"
+ },
+ {
+  "file": "ga_goa.json",
+  "title": "Goa GLDBCR 2010",
+  "road": 10.0,
+  "options": {},
+  "code": "GA",
+  "kind": "State"
+ },
+ {
+  "file": "as_assam.json",
+  "title": "Assam Building Rules 2014",
+  "road": 12.0,
+  "options": {},
+  "code": "AS",
+  "kind": "State"
+ },
+ {
+  "file": "od_odisha.json",
+  "title": "Odisha ODA P&BS Rules 2020",
+  "road": 30.0,
+  "options": {},
+  "code": "OD",
+  "kind": "State"
+ },
+ {
+  "file": "br_bihar.json",
+  "title": "Bihar Building Byelaws 2026",
+  "road": 18.0,
+  "options": {},
+  "code": "BR",
+  "kind": "State"
+ },
+ {
+  "file": "up_uttar_pradesh.json",
+  "title": "Uttar Pradesh Model Building Byelaws 2025 \u2014 group housing",
+  "road": 24.0,
+  "options": {},
+  "code": "UP",
+  "kind": "State",
+  "round": 4,
+  "brief": {
+   "unit_mix": {
+    "1BHK": 0.15,
+    "2BHK": 0.45,
+    "3BHK": 0.4
+   },
+   "unit_areas": {
+    "1BHK": 40.0,
+    "2BHK": 70.0,
+    "3BHK": 100.0
+   }
+  }
+ },
+ {
+  "file": "ap_andhra_pradesh.json",
+  "title": "Andhra Pradesh Building Rules 2017 (high-rise table as in APBR 2012 r.7)",
+  "road": 24.0,
+  "options": {},
+  "code": "AP",
+  "kind": "State",
+  "round": 4
+ },
+ {
+  "file": "ar_arunachal_pradesh.json",
+  "title": "Arunachal Pradesh Building Bye-Laws 2019 \u2014 group housing (MBBL hill-town values)",
+  "road": 12.0,
+  "options": {},
+  "code": "AR",
+  "kind": "State",
+  "round": 4
+ },
+ {
+  "file": "cg_chhattisgarh.json",
+  "title": "Chhattisgarh Bhumi Vikas Niyam 1984 (as amended) \u2014 group housing",
+  "road": 18.0,
+  "options": {},
+  "code": "CG",
+  "kind": "State",
+  "round": 4
+ },
+ {
+  "file": "hr_haryana.json",
+  "title": "Haryana Building Code 2017 \u2014 group housing",
+  "road": 24.0,
+  "options": {},
+  "code": "HR",
+  "kind": "State",
+  "round": 4
+ },
+ {
+  "file": "mn_manipur.json",
+  "title": "Model Manipur Unified Building Bye-laws 2024 \u2014 residential (cl. 54)",
+  "road": 18.0,
+  "options": {},
+  "code": "MN",
+  "kind": "State",
+  "round": 4
+ },
+ {
+  "file": "ml_meghalaya.json",
+  "title": "Meghalaya Building Bye-Laws 2021 (as amended 2024-25) \u2014 apartments",
+  "road": 12.0,
+  "options": {},
+  "code": "ML",
+  "kind": "State",
+  "round": 4
+ },
+ {
+  "file": "mz_mizoram.json",
+  "title": "Aizawl Municipal Building Regulations 2012 (as amended) \u2014 residential",
+  "road": 9.0,
+  "options": {},
+  "code": "MZ",
+  "kind": "State",
+  "round": 4
+ },
+ {
+  "file": "nl_nagaland.json",
+  "title": "Nagaland Building Bye-Laws 2012 \u2014 residential (MBBL hill values for bulk)",
+  "road": 9.0,
+  "options": {},
+  "code": "NL",
+  "kind": "State",
+  "round": 4
+ },
+ {
+  "file": "sk_sikkim.json",
+  "title": "Sikkim Building Construction Regulations 1991 (as amended 2001-2022)",
+  "road": 6.0,
+  "options": {},
+  "code": "SK",
+  "kind": "State",
+  "round": 4
+ },
+ {
+  "file": "tr_tripura.json",
+  "title": "Tripura Building Rules 2017 (as amended up to 5th amendment, 2025)",
+  "road": 18.0,
+  "options": {},
+  "code": "TR",
+  "kind": "State",
+  "round": 4
+ },
+ {
+  "file": "uk_uttarakhand.json",
+  "title": "Uttarakhand Building Construction and Development Bye-laws 2011 (amended 2017/2022) \u2014 flatted",
+  "road": 18.0,
+  "options": {},
+  "code": "UK",
+  "kind": "State",
+  "round": 4
+ },
+ {
+  "file": "an_andaman_and_nicobar_islands.json",
+  "title": "Port Blair Municipal Council Building Bye-Laws 1999 (Andaman & Nicobar)",
+  "road": 9.0,
+  "options": {},
+  "code": "AN",
+  "kind": "Union Territory",
+  "round": 4
+ },
+ {
+  "file": "ch_chandigarh.json",
+  "title": "Chandigarh Building Rules (Urban) 2017 \u2014 group housing",
+  "road": 18.0,
+  "options": {},
+  "code": "CH",
+  "kind": "Union Territory",
+  "round": 4
+ },
+ {
+  "file": "dd_dadra_and_nagar_haveli_and_daman_and_diu.json",
+  "title": "Dadra & Nagar Haveli and Daman & Diu GDR 2023 \u2014 group housing (MBBL values)",
+  "road": 18.0,
+  "options": {},
+  "code": "DD",
+  "kind": "Union Territory",
+  "round": 4
+ },
+ {
+  "file": "la_ladakh.json",
+  "title": "Ladakh Unified Building Bye-Laws 2025 \u2014 group housing (MBBL hill values)",
+  "road": 12.0,
+  "options": {},
+  "code": "LA",
+  "kind": "Union Territory",
+  "round": 4
+ },
+ {
+  "file": "ld_lakshadweep.json",
+  "title": "Lakshadweep \u2014 group housing (MBBL 2016 values)",
+  "road": 9.0,
+  "options": {},
+  "code": "LD",
+  "kind": "Union Territory",
+  "round": 4
+ },
+ {
+  "file": "py_puducherry.json",
+  "title": "Puducherry Building Bye-laws and Zoning Regulations 2012 (2020 amendment)",
+  "road": 18.0,
+  "options": {},
+  "code": "PY",
+  "kind": "Union Territory",
+  "round": 4
+ }
+]

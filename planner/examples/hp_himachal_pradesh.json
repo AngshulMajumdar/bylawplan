@@ -1,0 +1,46 @@
+{
+ "name": "HP TCP Rules 2014 App. 7",
+ "authority": "tcp.hp.gov.in regulations page.",
+ "options": [
+  {
+   "name": "highway",
+   "label": "Plot on a national/state highway",
+   "default": false
+  }
+ ],
+ "jurisdictions": [
+  "plains",
+  "hills"
+ ],
+ "custom": [],
+ "rules": {
+  "high_rise": "H >= 15",
+  "fire_tender_path": 6.0,
+  "stairs.count": "2 if H > 15 else 1",
+  "stairs.width": 1.25,
+  "travel.max": 30.0,
+  "corridor.width": 1.5,
+  "lift.required": "n > 4",
+  "fire_lift.required": "H > 15",
+  "refuge.required": "H > 24",
+  "refuge.from_height": 24.0,
+  "refuge.every_height": 15.0,
+  "refuge.area_fraction": 0.04,
+  "rooms.min_clear_height": 2.75,
+  "parking.commercial": "A_com / 100 * 2.0",
+  "parking.ecs_area_basement": 32.0,
+  "parking.ecs_area_stilt": 28.0,
+  "basement.max_levels": 3,
+  "separation.own_open_spaces": false,
+  "coverage": null,
+  "green.fraction": 0.1,
+  "setback.front": "15.0 if opt_highway else 5.0",
+  "setback.rear": "max(3.0, H / 3 if juris == 'plains' else H / 4)",
+  "setback.side": "max(3.0, H / 3 if juris == 'plains' else H / 4)",
+  "separation": "max(6.0, (Ha + Hb) / 6)",
+  "far": 1.75,
+  "height.max": "30.0 if juris == 'plains' else 25.0",
+  "parking.residential": "A_far / 100"
+ },
+ "refs": {}
+}

@@ -1,0 +1,295 @@
+{
+ "name": "Tamil Nadu Combined Development and Building Rules, 2019 (G.O. Ms. 18, 04.02.2019; amendments not applied)",
+ "authority": "Corporations / municipalities of Tamil Nadu ('other areas', not CBA). Source: ccmc.gov.in copy",
+ "options": [],
+ "rules": {
+  "setback.front": {
+   "cases": [
+    {
+     "if": "H > 18.3",
+     "value": "min(20.0, 7.0 + ceil(max(0.0, H - 30.0) / 6.0))"
+    }
+   ],
+   "else": {
+    "table": {
+     "by": "road",
+     "rows": [
+      [
+       null,
+       18,
+       3.0
+      ],
+      [
+       18,
+       30.5,
+       4.5
+      ],
+      [
+       30.5,
+       null,
+       6.0
+      ]
+     ],
+     "bounds": "(]"
+    }
+   }
+  },
+  "setback.rear": {
+   "cases": [
+    {
+     "if": "H > 18.3",
+     "value": "min(20.0, 7.0 + ceil(max(0.0, H - 30.0) / 6.0))"
+    }
+   ],
+   "else": {
+    "table": {
+     "by": "H",
+     "rows": [
+      [
+       null,
+       7,
+       1.0
+      ],
+      [
+       7,
+       12,
+       1.5
+      ],
+      [
+       12,
+       16,
+       2.5
+      ],
+      [
+       16,
+       18.3,
+       3.0
+      ]
+     ],
+     "bounds": "(]"
+    }
+   }
+  },
+  "setback.side": {
+   "cases": [
+    {
+     "if": "H > 18.3",
+     "value": "min(20.0, 7.0 + ceil(max(0.0, H - 30.0) / 6.0))"
+    }
+   ],
+   "else": {
+    "table": {
+     "by": "H",
+     "rows": [
+      [
+       null,
+       7,
+       1.0
+      ],
+      [
+       7,
+       12,
+       1.5
+      ],
+      [
+       12,
+       16,
+       2.5
+      ],
+      [
+       16,
+       18.3,
+       3.0
+      ]
+     ],
+     "bounds": "(]"
+    }
+   }
+  },
+  "height.max": "18.3 if road < 12 else inf",
+  "far": {
+   "cases": [
+    {
+     "if": "Hmax > 18.3",
+     "value": {
+      "table": {
+       "by": "road",
+       "rows": [
+        [
+         12,
+         15,
+         2.0
+        ],
+        [
+         15,
+         18,
+         2.5
+        ],
+        [
+         18,
+         null,
+         3.25
+        ]
+       ],
+       "bounds": "[)",
+       "default": 0.0
+      }
+     }
+    }
+   ],
+   "else": 2.0
+  },
+  "coverage": {
+   "cases": [
+    {
+     "if": "Hmax > 18.3",
+     "value": 0.5
+    }
+   ],
+   "else": null
+  },
+  "separation": "min(20.0, 7.0 + ceil(max(0.0, Ha - 30.0) / 6.0)) if Ha > 18.3 else (3.0 if Ha <= 12 else 6.0)",
+  "high_rise": "H > 18.3",
+  "fire_tender_path": 7.2,
+  "stairs.count": "2 if H > 15 else 1",
+  "stairs.width": {
+   "cases": [
+    {
+     "if": "use == 'residential'",
+     "value": "1.25 if H > 15 else 1.0"
+    }
+   ],
+   "else": 1.5
+  },
+  "travel.max": 30.0,
+  "travel.from": "unit_door",
+  "corridor.width": "1.5 if use == 'residential' else 2.0",
+  "lift.required": "H > 15",
+  "lift.min": 1,
+  "lift.units_per_lift": 60,
+  "lift.area_per_lift": 1500.0,
+  "fire_lift.required": "H > 18.3",
+  "refuge.required": "H > 24",
+  "parking.unit": "0 if A <= 50 else (0.5 if A <= 100 else A / 100)",
+  "parking.residential": "sum_unit * (1.1 if units > 6 else 1.0)",
+  "parking.commercial": "max(0, ceil((A_com - 50) / 50))",
+  "green.fraction": "0.10 if plot_area > 3000 else 0.0",
+  "basement.setback": 3.0,
+  "basement.max_levels": 2,
+  "rooms.min_clear_height": 2.75,
+  "exempt.stairs": false,
+  "exempt.lifts": false
+ },
+ "refs": {
+  "setback.front": {
+   "clause": "Rule 35(b) Table D(i) non-high-rise (>16 DU); Rule 39(3) Table D high-rise all around",
+   "quote": "",
+   "source": "extracted"
+  },
+  "setback.rear": {
+   "clause": "Rule 35(b) Table D(ii) by height; Rule 39(3) Table D",
+   "quote": "",
+   "source": "extracted"
+  },
+  "setback.side": {
+   "clause": "as rear",
+   "quote": "",
+   "source": "extracted"
+  },
+  "height.max": {
+   "clause": "Rule 35(b) max 18.30 m; Rule 39(2) high-rise needs road >= 12 m",
+   "quote": "",
+   "source": "extracted"
+  },
+  "far": {
+   "clause": "Rule 35(b) Table C (2.0); Rule 39(3) Table B (2.0 / 2.5 / 3.25 for 12 / 15 / 18 m roads). Premium FSI (G.O.) not applied",
+   "quote": "",
+   "source": "extracted"
+  },
+  "coverage": {
+   "clause": "Rule 39(3) Table C 50% for high-rise; not located for non-high-rise",
+   "quote": "",
+   "source": "extracted+assumption"
+  },
+  "separation": {
+   "clause": "Rule 35 Expl. 2(i) 3 m / 6 m; Rule 39(3) Table E",
+   "quote": "",
+   "source": "extracted"
+  },
+  "high_rise": {
+   "clause": "Rule 39 (above 18.30 m)",
+   "quote": "",
+   "source": "extracted"
+  },
+  "fire_tender_path": {
+   "clause": "Rule 39(6) internal vehicular access 7.2 m",
+   "quote": "",
+   "source": "extracted"
+  },
+  "stairs": {
+   "clause": "not read (rule 42 / fire rules)",
+   "quote": "",
+   "source": "default"
+  },
+  "travel.max": {
+   "clause": "NBC",
+   "quote": "",
+   "source": "default"
+  },
+  "corridor.width": {
+   "clause": "rule 42 not read",
+   "quote": "",
+   "source": "default"
+  },
+  "lift": {
+   "clause": "not read",
+   "quote": "",
+   "source": "default"
+  },
+  "fire_lift.required": {
+   "clause": "NBC",
+   "quote": "",
+   "source": "default"
+  },
+  "refuge": {
+   "clause": "NBC",
+   "quote": "",
+   "source": "default"
+  },
+  "parking.unit": {
+   "clause": "Annexure IV Part I(1)(A) corporation/municipal areas",
+   "quote": "",
+   "source": "extracted"
+  },
+  "parking.residential": {
+   "clause": "Annexure IV visitors 10% above 6 DU",
+   "quote": "",
+   "source": "extracted"
+  },
+  "parking.commercial": {
+   "clause": "Annexure IV (2) shops: 1 car per 50 m2 beyond the first 50 m2",
+   "quote": "",
+   "source": "extracted"
+  },
+  "green.fraction": {
+   "clause": "OSR rule not read precisely",
+   "quote": "",
+   "source": "assumption"
+  },
+  "basement": {
+   "clause": "not read",
+   "quote": "",
+   "source": "default"
+  },
+  "rooms": {
+   "clause": "not read; layout uses design defaults",
+   "quote": "",
+   "source": "default"
+  },
+  "exempt": {
+   "clause": "not read",
+   "quote": "",
+   "source": "default"
+  }
+ }
+}

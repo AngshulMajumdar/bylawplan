@@ -1,0 +1,57 @@
+{
+ "name": "Jharkhand Building Byelaws 2016",
+ "authority": "Byelaws 35-41, 61 (indiankanoon). Non-high-rise setbacks for large plots approximated (flagged).",
+ "options": [],
+ "jurisdictions": [],
+ "custom": [
+  {
+   "id": "JH1",
+   "scope": "site",
+   "require": "plot_area >= 3000",
+   "label": "housing scheme plot >= 3000 m2",
+   "clause": "61.1"
+  },
+  {
+   "id": "JH8",
+   "scope": "site",
+   "require": "(Hmax <= 16.4 or plot_area >= 1000) and (Hmax <= 13.3 or road >= 6.1)",
+   "label": "high-rise plot and road minimums",
+   "clause": "35(3),(4)"
+  }
+ ],
+ "rules": {
+  "high_rise": "H > 16.4",
+  "fire_tender_path": 6.0,
+  "stairs.count": "2 if H > 15 else 1",
+  "stairs.width": 1.25,
+  "travel.max": 30.0,
+  "corridor.width": 1.5,
+  "lift.required": "H > 15",
+  "fire_lift.required": "H > 15",
+  "refuge.required": "H > 24",
+  "refuge.from_height": 24.0,
+  "refuge.every_height": 15.0,
+  "refuge.area_fraction": 0.04,
+  "rooms.min_clear_height": 2.75,
+  "parking.commercial": "A_com / 100 * 2.0",
+  "parking.ecs_area_basement": 32.0,
+  "parking.ecs_area_stilt": 28.0,
+  "basement.max_levels": 3,
+  "separation.own_open_spaces": false,
+  "coverage": 0.35,
+  "green.fraction": 0.0,
+  "far": 3.0,
+  "height.max": "1.5 * road + front",
+  "setback.front": "step(H, [[16.4, 6.0], [19.25, 6.5], [23.10, 7.5], [30, 8.0]], 8.0 + ceil((H - 30) / 3.35))",
+  "setback.rear": "step(H, [[16.4, 5.0], [23.10, 4.5], [30, 5.0]], 5.0 + 0.75 * ceil((H - 30) / 3.35))",
+  "setback.side": "step(H, [[16.4, 5.0], [23.10, 4.5], [30, 5.0]], 5.0 + 0.75 * ceil((H - 30) / 3.35))",
+  "separation": 6.0,
+  "inclusionary.fraction": "0.15 if plot_area > 20234 and use == 'residential' else 0.0",
+  "inclusionary.extra_far": false,
+  "inclusionary.unit_area_min": 21.0,
+  "inclusionary.unit_area_max": 30.0,
+  "parking.unit": "1.0 if B <= 140 else 1.5",
+  "parking.residential": "sum_unit"
+ },
+ "refs": {}
+}

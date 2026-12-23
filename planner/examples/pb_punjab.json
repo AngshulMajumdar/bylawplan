@@ -1,0 +1,85 @@
+{
+ "name": "Punjab PUDA Building Rules 2018",
+ "authority": "Table 6 and rule 26 as quoted on indiankanoon. Separation not found: side(Ha) (flagged).",
+ "options": [
+  {
+   "name": "buy",
+   "label": "Buy FAR above 1:2 (pro rata charges)",
+   "default": true
+  }
+ ],
+ "jurisdictions": [],
+ "custom": [
+  {
+   "id": "PB1",
+   "scope": "site",
+   "require": "road >= 18",
+   "label": "approach road >= 18 m",
+   "clause": "T6 II"
+  },
+  {
+   "id": "PB6",
+   "scope": "site",
+   "require": "green_largest >= 0.15 * plot_area and green_largest_width >= 15",
+   "label": "organised park 15% of site, width >= 15 m",
+   "clause": "T6 note"
+  }
+ ],
+ "rules": {
+  "high_rise": "H >= 15",
+  "fire_tender_path": 6.0,
+  "stairs.count": "2 if H > 15 else 1",
+  "stairs.width": 1.25,
+  "travel.max": 30.0,
+  "corridor.width": 1.5,
+  "lift.required": "H > 15",
+  "fire_lift.required": "H > 15",
+  "refuge.required": "H > 24",
+  "refuge.from_height": 24.0,
+  "refuge.every_height": 15.0,
+  "refuge.area_fraction": 0.04,
+  "rooms.min_clear_height": 2.75,
+  "parking.commercial": "A_com / 100 * 2.0",
+  "parking.ecs_area_basement": 32.0,
+  "parking.ecs_area_stilt": 28.0,
+  "basement.max_levels": 3,
+  "separation.own_open_spaces": false,
+  "coverage": 0.3,
+  "green.fraction": 0.25,
+  "far": "(inf if road >= 45 else (3.0 if road >= 30 else (2.5 if road >= 24 else 2.0))) if opt_buy else 2.0",
+  "height.max": "inf",
+  "setback.front": "max(2.0, H / 4)",
+  "setback.rear": "max(2.0, H / 4)",
+  "setback.side": "max(1.5, H / 5)",
+  "separation": "side(Ha)",
+  "parking.unit": {
+   "table": {
+    "by": "A",
+    "rows": [
+     [
+      null,
+      90,
+      1.0
+     ],
+     [
+      90,
+      120,
+      1.5
+     ],
+     [
+      120,
+      300,
+      2.0
+     ],
+     [
+      300,
+      null,
+      3.0
+     ]
+    ]
+   }
+  },
+  "parking.residential": "sum_unit * 1.10"
+ },
+ "refs": {}
+}

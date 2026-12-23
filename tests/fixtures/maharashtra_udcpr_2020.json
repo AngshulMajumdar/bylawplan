@@ -1,0 +1,214 @@
+{
+ "name": "Maharashtra UDCPR 2020 (non-congested area; as sanctioned 02.12.2020)",
+ "authority": "All planning authorities in Maharashtra except MCGM and some special authorities. Source: grihaindia.org copy of the sanctioned UDCPR",
+ "options": [
+  {
+   "name": "premium",
+   "label": "Buy premium FSI",
+   "default": true
+  },
+  {
+   "name": "tdr",
+   "label": "Load TDR",
+   "default": false
+  },
+  {
+   "name": "ancillary",
+   "label": "Ancillary area FSI (60% residential / 80% other)",
+   "default": true
+  }
+ ],
+ "rules": {
+  "setback.front": "max(6.0 if H > 24 else 0.0, (6.0 if juris in ['ABC MC'] else 4.5) if road >= 30 else (4.5 if road >= 18 else 3.0))",
+  "setback.rear": "max(6.0 if H > 24 else 0.0, min(12.0, max((3.0 if road >= 30 else (2.0 if road >= 18 else 1.5)), (H - min(P, 6)) / 5)) if (H - min(P, 6)) > (15 if road >= 30 else 10) else (3.0 if road >= 30 else (2.0 if road >= 18 else 1.5)))",
+  "setback.side": "max(6.0 if H > 24 else 0.0, min(12.0, max((3.0 if road >= 30 else (2.0 if road >= 18 else 1.5)), (H - min(P, 6)) / 5)) if (H - min(P, 6)) > (15 if road >= 30 else 10) else (3.0 if road >= 30 else (2.0 if road >= 18 else 1.5)))",
+  "height.max": "24.0 if road < 12 else inf",
+  "far": {
+   "cases": [
+    {
+     "if": "juris in ['Pune MC', 'PCMC', 'Thane MC', 'Nagpur MC', 'Nashik MC', 'MMR MC', 'D class MC', 'ABC MC']",
+     "value": "1.1 + (0 if road < 9 else 0.5 * opt_premium + (0.4 if road < 12 else (0.65 if road < 15 else (0.9 if road < 24 else (1.15 if road < 30 else 1.4)))) * opt_tdr)"
+    }
+   ],
+   "else": "1.1 + (0 if road < 9 else 0.3 * opt_premium + (0.3 if road < 12 else (0.6 if road < 15 else (0.7 if road < 24 else (0.9 if road < 30 else 1.1)))) * opt_tdr)"
+  },
+  "far.gross_multiplier": "1 + ((0.6 if use == 'residential' else 0.8) if opt_ancillary else 0)",
+  "coverage": null,
+  "separation": "min(16.0, side(Ha))",
+  "separation.own_open_spaces": false,
+  "high_rise": "H > 24",
+  "fire_tender_path": 6.0,
+  "stairs.count": "2 if H > 24 else 1",
+  "stairs.width": {
+   "cases": [
+    {
+     "if": "use == 'residential'",
+     "value": "max(1.0 if H <= 15 else (1.2 if H <= 24 else 1.5), ceil(floor_area / 12.5 / 25) * 0.5 / (2 if H > 24 else 1))"
+    }
+   ],
+   "else": 1.5
+  },
+  "stairs.on_external_face": true,
+  "stairs.riser_max": "0.19 if use == 'residential' else 0.15",
+  "stairs.tread_min": "0.25 if use == 'residential' else 0.30",
+  "travel.max": "22.5 if use == 'residential' else 30.0",
+  "travel.from": "unit_door",
+  "corridor.width": {
+   "cases": [
+    {
+     "if": "use == 'residential'",
+     "value": "1.5 if H > 24 else 1.2"
+    }
+   ],
+   "else": 1.5
+  },
+  "lift.required": "H > 15",
+  "lift.min": 1,
+  "lift.units_per_lift": null,
+  "lift.area_per_lift": null,
+  "fire_lift.required": "H > 24",
+  "refuge.required": "H > 24",
+  "refuge.from_height": 24.0,
+  "refuge.every_floors": 7,
+  "refuge.area_fraction": 0.04,
+  "parking.unit": "2 if A >= 150 else (1 if A >= 80 else (0.5 if A > 30 else 0))",
+  "parking.residential": "sum_unit * 1.05 * (1.0 if juris in ['Pune MC', 'PCMC', 'Thane MC'] else (0.9 if juris in ['Nagpur MC', 'Nashik MC'] else (0.8 if juris == 'MMR MC' else (0.6 if juris in ['D class MC', 'A class council'] else (0.5 if juris == 'B/C class council' else (0.4 if juris == 'Nagar Panchayat' else 0.7))))))",
+  "parking.commercial": "ceil(A_com / 100) * 2 * 1.2 * (1.0 if juris in ['Pune MC', 'PCMC', 'Thane MC'] else (0.9 if juris in ['Nagpur MC', 'Nashik MC'] else (0.8 if juris == 'MMR MC' else (0.6 if juris in ['D class MC', 'A class council'] else (0.5 if juris == 'B/C class council' else (0.4 if juris == 'Nagar Panchayat' else 0.7))))))",
+  "parking.ecs_area_basement": 30.0,
+  "parking.ecs_area_stilt": 25.0,
+  "green.fraction": "0.10 if plot_area >= 4000 else 0.0",
+  "basement.setback": 3.0,
+  "basement.max_levels": 3,
+  "rooms.bath_area": 1.5,
+  "rooms.bath_width": 1.0,
+  "rooms.min_clear_height": 2.75,
+  "exempt.stairs": false,
+  "exempt.lifts": false,
+  "exempt.lift_lobby_max": 0.0,
+  "exempt.balcony_max_depth": 0.0,
+  "exempt.refuge": false,
+  "exempt.stilt_parking": true
+ },
+ "refs": {
+  "setback.front": {
+   "clause": "Table 6-D (road width); 3.3.9(b) 6 m all sides for special buildings (>24 m)",
+   "quote": "",
+   "source": "extracted"
+  },
+  "setback.rear": {
+   "clause": "6.2.3(b): Table 6-D up to 15 m / 10 m, beyond H/5 (H excl. parking up to 6 m), max 12 m; 3.3.9(b) 6 m for special buildings. G+2 limit for roads <18 m taken as 10 m",
+   "quote": "",
+   "source": "extracted+assumption"
+  },
+  "setback.side": {
+   "clause": "6.2.3(b) as rear",
+   "quote": "",
+   "source": "extracted"
+  },
+  "height.max": {
+   "clause": "3.3.9(a): special buildings (>24 m) need a 12 m road; otherwise height per Fire Act (not modelled)",
+   "quote": "",
+   "source": "extracted"
+  },
+  "far": {
+   "clause": "Table 6-G (basic + premium + TDR by road width, Municipal Corporations vs other areas)",
+   "quote": "",
+   "source": "extracted"
+  },
+  "far.gross_multiplier": {
+   "clause": "6.3 Note (i) ancillary area FSI 60% / 80% on payment of premium",
+   "quote": "",
+   "source": "extracted"
+  },
+  "coverage": {
+   "clause": "no ground coverage limit in 6.2 / 6.3",
+   "quote": "",
+   "source": "extracted"
+  },
+  "separation": {
+   "clause": "6.2.4 margin of the taller building; 6.2.3(b) max 16 m between buildings",
+   "quote": "",
+   "source": "extracted"
+  },
+  "high_rise": {
+   "clause": "1.3(93)(xiv) special building > 24 m",
+   "quote": "",
+   "source": "extracted"
+  },
+  "fire_tender_path": {
+   "clause": "3.3.9(b) 6 m motorable margins",
+   "quote": "",
+   "source": "extracted"
+  },
+  "stairs": {
+   "clause": "9.28.7, 9.28.8 Table 9G; occupant load Table 9E (12.5 m2/person), 25 persons per 0.5 m unit (Table 9F)",
+   "quote": "",
+   "source": "extracted"
+  },
+  "travel.max": {
+   "clause": "9.28.4 Table 9D",
+   "quote": "",
+   "source": "extracted"
+  },
+  "travel.from": {
+   "clause": "measured from flat entrance",
+   "quote": "",
+   "source": "assumption"
+  },
+  "corridor.width": {
+   "clause": "Table 9G (staircase/corridor widths)",
+   "quote": "",
+   "source": "extracted"
+  },
+  "lift.required": {
+   "clause": "not located in the sections read",
+   "quote": "",
+   "source": "assumption"
+  },
+  "fire_lift.required": {
+   "clause": "NBC",
+   "quote": "",
+   "source": "default"
+  },
+  "refuge": {
+   "clause": "NBC / MFS Act",
+   "quote": "",
+   "source": "default"
+  },
+  "parking.unit": {
+   "clause": "Table 8B non-congested (cars per flat; 'every two tenements' = 0.5)",
+   "quote": "",
+   "source": "extracted"
+  },
+  "parking.residential": {
+   "clause": "Table 8B +5% visitors; Table 8C city factor",
+   "quote": "",
+   "source": "extracted"
+  },
+  "parking.commercial": {
+   "clause": "Table 8B business: 2 per 100 m2 carpet + 20% visitors; Table 8C",
+   "quote": "",
+   "source": "extracted"
+  },
+  "green.fraction": {
+   "clause": "3.4.1 10% recreational open space for >= 0.4 ha (amenity space 3.5 not modelled)",
+   "quote": "",
+   "source": "extracted"
+  },
+  "basement.setback": {
+   "clause": "not located in the sections read",
+   "quote": "",
+   "source": "assumption"
+  },
+  "rooms": {
+   "clause": "9.2.1, 9.3.1 sizes at owner's convenience; 9.4.1 combined bath 1.5 m2 / 1.0 m; Table 9A 2.75 m",
+   "quote": "",
+   "source": "extracted"
+  },
+  "exempt": {
+   "clause": "6.3 Note (i): ancillary FSI replaces earlier free-of-FSI items",
+   "quote": "",
+   "source": "extracted+assumption"
+  }
+ }
+}
